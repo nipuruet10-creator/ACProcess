@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AC Process Engineering Hub | WALTON Hi-Tech Industries PLC</title>
-  
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -12,6 +12,7 @@
       theme: {
         extend: {
           fontFamily: {
+            display: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'],
             sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace']
           }
@@ -23,419 +24,905 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    /* Executive Card Gradient & Hover Transitions (Task Entry Dashboard Pattern) */
-    .gradient-card {
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    :root {
+      --bg-canvas: #EDF2FA;
+      --navy-ink: #0B1528;
+      --walton-red: #D91E2A;
     }
-    .gradient-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+
+    /* Engineering Dot-Grid Canvas with Soft Spectral Blooms */
+    .hub-canvas {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(at 8% 12%, rgba(37, 99, 235, 0.12) 0px, transparent 42%),
+        radial-gradient(at 92% 10%, rgba(16, 185, 129, 0.11) 0px, transparent 40%),
+        radial-gradient(at 85% 92%, rgba(249, 115, 22, 0.10) 0px, transparent 42%),
+        radial-gradient(at 15% 88%, rgba(139, 92, 246, 0.10) 0px, transparent 40%),
+        radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    /* Auth Gate Midnight Aurora Backdrop */
+    .auth-backdrop {
+      background-color: #070F1E;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(6, 182, 212, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 75% 82%, rgba(217, 30, 42, 0.20) 0%, transparent 45%),
+        radial-gradient(circle at 22% 80%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Spectral Horizon Accent Bar */
+    .spectral-bar {
+      background: linear-gradient(90deg, #2563EB 0%, #06B6D4 25%, #10B981 50%, #F59E0B 75%, #E11D48 100%);
+    }
+
+    /* Executive Card Lift & Specular Glow */
+    .hub-card {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 36px -10px rgba(15, 23, 42, 0.14), 0 6px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.36s ease-in-out;
+    }
+
+    @keyframes fadeReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-reveal {
+      animation: fadeReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Prevent unauthenticated flash before JS check */
+    #hub-shell.is-locked {
+      display: none !important;
+    }
+    #auth-gate.is-unlocked {
+      display: none !important;
     }
   </style>
 </head>
-<body class="min-h-screen xl:h-screen xl:overflow-hidden bg-[#F8FAFC] text-slate-800 flex flex-col font-sans selection:bg-[#C5161D] selection:text-white">
+<body class="min-h-screen font-sans text-slate-800 selection:bg-[#D91E2A] selection:text-white">
 
-  <!-- 1. TOP HEADER (Clean single-line bar with logo & navigation tabs) -->
-  <header class="bg-white border-b border-slate-200/90 flex-shrink-0 z-30 shadow-2xs">
-    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
-      
-      <!-- Left: Walton Logo + Department Title + Engineering Hub Badge -->
-      <div class="flex items-center gap-3 flex-shrink-0">
-        <a href="/" class="flex items-center gap-2.5 group">
-          <div class="h-10 w-auto flex items-center justify-center p-1 bg-white rounded-lg border border-slate-200 group-hover:border-blue-300 transition">
-            <img src="./assets/img/walton_logo.png" alt="Walton Logo" class="h-8 w-auto object-contain" />
+  <!-- ========================================================================= -->
+  <!-- SECURITY GATE (Blocks acprocess.com homepage until admin authenticates)   -->
+  <!-- ========================================================================= -->
+  <section id="auth-gate" class="auth-backdrop min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <div class="w-full max-w-[440px] relative z-10 animate-reveal">
+      <!-- Outer Luminous Gradient Frame -->
+      <div class="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/70 via-cyan-400/50 to-rose-500/70 shadow-2xl shadow-black/60">
+        <div class="bg-[#0C172B]/95 backdrop-blur-xl rounded-[22.5px] overflow-hidden">
+          <!-- Spectral Top Ribbon -->
+          <div class="h-1.5 w-full spectral-bar"></div>
+
+          <div class="p-6 sm:p-8">
+            <!-- Brand Header -->
+            <div class="flex items-center gap-3.5 mb-6">
+              <div class="h-12 w-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-lg shadow-blue-950/40 flex-shrink-0">
+                <img src="./assets/img/walton_logo.png" alt="Walton Logo" class="h-full w-auto object-contain" />
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-500/20 text-cyan-300 border border-cyan-400/30">
+                    Protected Portal
+                  </span>
+                </div>
+                <h1 class="text-xl font-display font-extrabold text-white tracking-tight mt-1">
+                  AC Process Engineering Hub
+                </h1>
+                <p class="text-[11px] font-mono text-slate-400">WALTON Hi-Tech Industries PLC</p>
+              </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="h-px bg-gradient-to-r from-transparent via-slate-700/80 to-transparent mb-6"></div>
+
+            <!-- Login Form -->
+            <form id="portal-login-form" class="space-y-4" novalidate>
+              <div>
+                <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
+                  Login ID
+                </label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                  </span>
+                  <input
+                    id="login-username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    required
+                    placeholder="Enter username"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700/90 text-white placeholder-slate-500 text-sm font-semibold focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
+                  Password
+                </label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                  </span>
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Enter password"
+                    class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-900/90 border border-slate-700/90 text-white placeholder-slate-500 text-sm font-semibold focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 transition"
+                  />
+                  <button
+                    type="button"
+                    id="toggle-password-btn"
+                    aria-label="Toggle password visibility"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white transition cursor-pointer"
+                  >
+                    <svg id="eye-icon-open" class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    <svg id="eye-icon-closed" class="w-4.5 h-4.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Error Banner -->
+              <div id="login-error-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span id="login-error-text">Invalid login ID or password.</span>
+              </div>
+
+              <!-- Remember Device Option -->
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <label class="inline-flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer select-none">
+                  <input id="login-remember" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500/30 cursor-pointer" />
+                  <span>Keep me signed in on this device</span>
+                </label>
+                <span class="font-mono text-[10px] text-emerald-400 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Encrypted
+                </span>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                id="login-submit-btn"
+                class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 hover:from-blue-500 hover:via-indigo-500 hover:to-cyan-500 text-white font-display font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+                </svg>
+                <span>Unlock Engineering Hub</span>
+              </button>
+            </form>
+
+            <!-- Footer Note -->
+            <div class="mt-6 pt-4 border-t border-slate-800/90 flex items-center justify-between text-[10.5px] font-mono text-slate-500">
+              <span>acprocess.com</span>
+              <span>AC Process Development Dept.</span>
+            </div>
           </div>
-          <div class="border-l border-slate-200 pl-2.5 py-0.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">
-                AC Process Development
-              </span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-sans">
-                Engineering Hub
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN HUB PORTAL (Revealed after successful authentication)                -->
+  <!-- ========================================================================= -->
+  <div id="hub-shell" class="is-locked hub-canvas min-h-screen xl:h-screen xl:overflow-hidden flex flex-col">
+
+    <!-- Prismatic Top Hairline Ribbon -->
+    <div class="h-1 w-full spectral-bar flex-shrink-0 z-40"></div>
+
+    <!-- 1. TOP HEADER -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 flex-shrink-0 z-30 shadow-xs">
+      <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Left: Walton Logo + Department Title -->
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <a href="/" class="flex items-center gap-2.5 group">
+            <div class="h-10 w-auto flex items-center justify-center p-1 bg-gradient-to-br from-white to-slate-50 rounded-xl border border-slate-200 shadow-2xs group-hover:border-blue-400 transition">
+              <img src="./assets/img/walton_logo.png" alt="Walton Logo" class="h-7.5 w-auto object-contain" />
+            </div>
+            <div class="border-l border-slate-200 pl-3 py-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-sm sm:text-base font-display font-extrabold text-slate-900 tracking-tight leading-none">
+                  AC Process Development
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-2xs font-sans">
+                  Engineering Hub
+                </span>
+              </div>
+              <span class="text-[9.5px] font-bold tracking-wider text-slate-400 uppercase font-mono mt-0.5 block">
+                Walton Hi-Tech Industries PLC
               </span>
             </div>
-            <span class="text-[9.5px] font-bold tracking-wider text-slate-400 uppercase font-mono mt-0.5 block">
-              Walton Hi-Tech Industries PLC
+          </a>
+        </div>
+
+        <!-- Center/Right: Navigation Tabs + Lock Control -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <nav class="flex items-center gap-1 bg-slate-100/95 p-1 rounded-xl border border-slate-200/90 shadow-inner flex-wrap">
+            <a href="/" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition">
+              <span>🏠</span> <span>Home</span>
+            </a>
+            <a href="./report/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-blue-700 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+              <span>📑</span> <span>Reports</span>
+            </a>
+            <a href="./sop/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-orange-600 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+              <span>📄</span> <span>SOP</span>
+            </a>
+            <a href="./dashboard/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-emerald-700 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+              <span>📊</span> <span>Dashboard</span>
+            </a>
+            <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-rose-600 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+              <span>📁</span> <span>Projects</span>
+            </a>
+            <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-purple-700 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+              <span>📚</span> <span>Documents</span>
+            </a>
+          </nav>
+
+          <!-- Session Badge & Lock Button -->
+          <div class="flex items-center gap-1.5 pl-1">
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>admin</span>
             </span>
+            <button
+              type="button"
+              id="lock-portal-btn"
+              title="Lock Portal Session"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-600 text-white text-[11px] font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+              <span class="hidden sm:inline">Lock</span>
+            </button>
           </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- 2. MAIN WORKSPACE -->
+    <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex-1 flex flex-col gap-3 overflow-y-auto xl:overflow-hidden">
+
+      <!-- SIGNATURE COMMAND BANNER (Midnight Navy + Spectral Horizon Edge) -->
+      <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0B1528] via-[#132347] to-[#1A1A40] text-white shadow-md flex-shrink-0 border border-slate-800">
+        <!-- Subtle ambient glow inside banner -->
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-cyan-500/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute left-1/3 -bottom-16 w-64 h-40 rounded-full bg-blue-600/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-3.5">
+            <div class="hidden sm:flex w-10 h-10 rounded-xl bg-gradient-to-br from-[#D91E2A] to-orange-500 items-center justify-center shadow-lg shadow-rose-900/40 flex-shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold uppercase tracking-wider bg-[#D91E2A]/90 text-white shadow-2xs">
+                  Engineering Operations Hub
+                </span>
+                <span class="hidden md:inline-block text-[10px] font-mono text-cyan-300/90">
+                  7 Integrated Systems
+                </span>
+              </div>
+              <h2 class="text-lg sm:text-xl lg:text-2xl font-display font-black tracking-tight leading-tight text-white">
+                AC Process Engineering Hub
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div class="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 flex items-center gap-2 text-xs">
+              <span class="text-slate-300 font-medium hidden sm:inline">Departmental Suite</span>
+              <span class="text-slate-500 hidden sm:inline">&bull;</span>
+              <span id="live-plant-clock" class="font-mono font-bold text-cyan-300">--:--:--</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold font-mono flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Version 2.0 Live</span>
+            </div>
+          </div>
+        </div>
+        <!-- Bottom Spectral Edge -->
+        <div class="h-1 w-full spectral-bar"></div>
+      </div>
+
+      <!-- ROW 1: 3 PRIMARY HERO CARDS (Colorful Jewel-Spectrum Launchpads) -->
+      <div class="flex-[1.3] min-h-[185px] grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+
+        <!-- CARD 1: Task and Monthly Report (Vibrant Cobalt -> Indigo) -->
+        <div class="hub-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#EFF6FF] via-[#E0ECFF] to-[#DBEAFE] border-2 border-blue-300/80 hover:border-blue-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500"></div>
+
+          <!-- Watermark Bar Chart -->
+          <svg class="absolute right-4 bottom-16 w-36 lg:w-44 h-24 text-blue-400/35 pointer-events-none group-hover:scale-105 group-hover:opacity-90 transition duration-300" viewBox="0 0 120 70" fill="currentColor">
+            <rect x="15" y="45" width="11" height="25" rx="3" fill="#60A5FA" />
+            <rect x="33" y="32" width="11" height="38" rx="3" fill="#3B82F6" />
+            <rect x="51" y="22" width="11" height="48" rx="3" fill="#2563EB" />
+            <rect x="69" y="14" width="11" height="56" rx="3" fill="#4F46E5" opacity="0.85" />
+            <rect x="87" y="6" width="11" height="64" rx="3" fill="#4338CA" opacity="0.75" />
+            <rect x="105" y="0" width="11" height="70" rx="3" fill="#1D4ED8" opacity="0.7" />
+          </svg>
+
+          <!-- Top Row -->
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white/95 px-3 py-1 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Active</span>
+              <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
+            </div>
+          </div>
+
+          <!-- Center Title Area -->
+          <div class="my-auto py-2 relative z-10">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-700/90">Monthly Reporting &amp; Slides</span>
+            <h3 class="text-xl sm:text-2xl lg:text-[26px] font-display font-black text-slate-900 group-hover:text-blue-700 transition-colors tracking-tight leading-tight mt-0.5">
+              Task and Monthly Report
+            </h3>
+          </div>
+
+          <!-- Action Button -->
+          <div class="z-10 relative pt-1">
+            <a href="./report/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm lg:text-base shadow-lg shadow-blue-600/25 transition-all group-hover:gap-3 cursor-pointer">
+              <span>Open Report</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- CARD 2: Process Dashboard (Vibrant Emerald -> Teal) -->
+        <div class="hub-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#ECFDF5] via-[#D1FAE5]/70 to-[#CCFBF1] border-2 border-emerald-300/80 hover:border-emerald-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+
+          <!-- Watermark Wave -->
+          <svg class="absolute right-2 bottom-16 w-40 lg:w-48 h-24 pointer-events-none opacity-65 group-hover:scale-105 group-hover:opacity-90 transition duration-300" viewBox="0 0 140 60" fill="none">
+            <path d="M0,45 C30,50 50,28 75,32 C100,38 115,12 140,8" stroke="#059669" stroke-width="3" stroke-linecap="round" fill="none" />
+            <path d="M0,45 C30,50 50,28 75,32 C100,38 115,12 140,8 L140,60 L0,60 Z" fill="#34D399" opacity="0.32" />
+          </svg>
+
+          <!-- Top Row -->
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/30 group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white/95 px-3 py-1 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Live</span>
+              <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
+            </div>
+          </div>
+
+          <!-- Center Title Area -->
+          <div class="my-auto py-2 relative z-10">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700/90">Line Capacity &amp; KPI Telemetry</span>
+            <h3 class="text-xl sm:text-2xl lg:text-[26px] font-display font-black text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight leading-tight mt-0.5">
+              Process Dashboard
+            </h3>
+          </div>
+
+          <!-- Action Button -->
+          <div class="z-10 relative pt-1">
+            <a href="./dashboard/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm lg:text-base shadow-lg shadow-emerald-600/25 transition-all group-hover:gap-3 cursor-pointer">
+              <span>Open Dashboard</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- CARD 3: SOP Making (Vibrant Orange -> Warm Amber) -->
+        <div class="hub-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5]/85 to-[#FEF3C7] border-2 border-orange-300/80 hover:border-orange-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500"></div>
+
+          <!-- Watermark Document Sheets -->
+          <svg class="absolute right-4 bottom-16 w-32 lg:w-36 h-24 pointer-events-none opacity-65 group-hover:scale-105 group-hover:opacity-90 transition duration-300" viewBox="0 0 90 70" fill="none">
+            <rect x="25" y="5" width="52" height="60" rx="5" fill="#FDBA74" opacity="0.55" stroke="#F97316" stroke-width="1.5" />
+            <line x1="33" y1="18" x2="65" y2="18" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="33" y1="27" x2="60" y2="27" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" />
+            <rect x="10" y="14" width="52" height="60" rx="5" fill="#FED7AA" opacity="0.7" stroke="#EA580C" stroke-width="1.5" />
+            <line x1="18" y1="27" x2="50" y2="27" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="18" y1="36" x2="45" y2="36" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+
+          <!-- Top Row -->
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white/95 px-3 py-1 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Operational</span>
+              <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
+            </div>
+          </div>
+
+          <!-- Center Title Area -->
+          <div class="my-auto py-2 relative z-10">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-orange-700/90">Standard Operating Procedures</span>
+            <h3 class="text-xl sm:text-2xl lg:text-[26px] font-display font-black text-slate-900 group-hover:text-orange-700 transition-colors tracking-tight leading-tight mt-0.5">
+              SOP Making
+            </h3>
+          </div>
+
+          <!-- Action Button -->
+          <div class="z-10 relative pt-1">
+            <a href="./sop/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-sm lg:text-base shadow-lg shadow-orange-500/25 transition-all group-hover:gap-3 cursor-pointer">
+              <span>Open SOP System</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ROW 2: 4 SPECIALIZED ANALYTICS CARDS -->
+      <div class="flex-1 min-h-[145px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+
+        <!-- SUB-CARD 1: BOM Observation Report (Royal Violet -> Fuchsia) -->
+        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#F5F3FF] via-[#EDE9FE]/80 to-[#FAE8FF] border-2 border-purple-300/80 hover:border-purple-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600"></div>
+
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-sm shadow-purple-500/30 group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+              </svg>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Live</span>
+              <span class="text-slate-400 font-normal">&gt;</span>
+            </div>
+          </div>
+
+          <div class="my-auto py-1.5 relative z-10">
+            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug" title="BOM Observation Report">
+              BOM Observation Report
+            </h4>
+          </div>
+
+          <div class="pt-1 relative z-10">
+            <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 text-purple-700 hover:text-white font-bold text-xs border border-purple-200 hover:border-transparent shadow-2xs transition-all cursor-pointer">
+              <span>Open System</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- SUB-CARD 2: Critical Item Analysis Dashboard (Sky -> Cyan) -->
+        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#F0F9FF] via-[#E0F2FE]/85 to-[#CFFAFE] border-2 border-sky-300/80 hover:border-sky-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-500 to-cyan-600"></div>
+
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm shadow-sky-500/30 group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+              </svg>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Operational</span>
+              <span class="text-slate-400 font-normal">&gt;</span>
+            </div>
+          </div>
+
+          <div class="my-auto py-1.5 relative z-10">
+            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-sky-800 transition-colors line-clamp-2 leading-snug" title="Critical Item Analysis Dashboard">
+              Critical Item Analysis Dashboard
+            </h4>
+          </div>
+
+          <div class="pt-1 relative z-10">
+            <a href="https://docs.google.com/spreadsheets/d/11IAHdcCgsJ_7JAWLdVRZBzATEXAkPb-aK546l71FHSg/edit?gid=1246335470#gid=1246335470" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-sky-500 hover:to-cyan-600 text-sky-700 hover:text-white font-bold text-xs border border-sky-200 hover:border-transparent shadow-2xs transition-all cursor-pointer">
+              <span>Open Analytics</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- SUB-CARD 3: Microchannel Market Analysis Dashboard (Rose -> Crimson) -->
+        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#FFF1F2] via-[#FFE4E6]/85 to-[#FCE7F3] border-2 border-rose-300/80 hover:border-rose-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 to-[#D91E2A]"></div>
+
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-[#D91E2A] flex items-center justify-center text-white shadow-sm shadow-rose-500/30 group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Operational</span>
+              <span class="text-slate-400 font-normal">&gt;</span>
+            </div>
+          </div>
+
+          <div class="my-auto py-1.5 relative z-10">
+            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-rose-700 transition-colors line-clamp-2 leading-snug" title="Microchannel Market Analysis Dashboard">
+              Microchannel Market Analysis Dashboard
+            </h4>
+          </div>
+
+          <div class="pt-1 relative z-10">
+            <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-rose-500 hover:to-[#D91E2A] text-rose-700 hover:text-white font-bold text-xs border border-rose-200 hover:border-transparent shadow-2xs transition-all cursor-pointer">
+              <span>Open System</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- SUB-CARD 4: BOM Observation Report (Gold -> Amber) -->
+        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/80 to-[#FDE68A]/70 border-2 border-amber-300/85 hover:border-amber-500 shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 to-yellow-600"></div>
+
+          <div class="flex items-center justify-between relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white shadow-sm shadow-amber-500/30 group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+              </svg>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Active</span>
+              <span class="text-slate-400 font-normal">&gt;</span>
+            </div>
+          </div>
+
+          <div class="my-auto py-1.5 relative z-10">
+            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-amber-800 transition-colors line-clamp-2 leading-snug" title="BOM Observation Report">
+              BOM Observation Report
+            </h4>
+          </div>
+
+          <div class="pt-1 relative z-10">
+            <a href="https://mdrafiulanam1994.github.io/BOM-Automation-Dashboard/" target="_blank" rel="noopener noreferrer"
+               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-amber-500 hover:to-orange-500 text-amber-800 hover:text-white font-bold text-xs border border-amber-300 hover:border-transparent shadow-2xs transition-all cursor-pointer">
+              <span>Open System</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. SYSTEM STATUS BAR -->
+      <div class="bg-white/95 backdrop-blur-sm border border-slate-200/95 rounded-xl px-3.5 py-2.5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-2.5 flex-shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs">
+            ✔
+          </div>
+          <span class="text-xs font-display font-extrabold text-slate-800">System Status</span>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-5 flex-wrap text-[11px] font-medium text-slate-600 justify-center">
+          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50/70 border border-emerald-200/60">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Production <strong class="text-emerald-700 font-semibold font-mono">Connected</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-50/70 border border-blue-200/60">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span>TMS Bridge <strong class="text-blue-700 font-semibold font-mono">Synced</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-50/70 border border-indigo-200/60">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            <span>Task &amp; Report <strong class="text-indigo-700 font-semibold font-mono">Updated</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50/70 border border-orange-200/60">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+            <span>SOP Making <strong class="text-orange-700 font-semibold font-mono">Operational</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-50/70 border border-purple-200/60">
+            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+            <span>KPI Data <strong class="text-purple-700 font-semibold font-mono">Synced</strong></span>
+          </div>
+        </div>
+
+        <a href="./dashboard/" class="text-[11px] font-bold text-blue-700 hover:text-indigo-900 transition flex items-center gap-1">
+          <span>All Systems Operational</span>
+          <span>&rarr;</span>
         </a>
       </div>
 
-      <!-- Right: Navigation Tabs -->
-      <nav class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
-        <a href="/" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition">
-          <span>🏠</span> <span>Home</span>
-        </a>
-        <a href="./report/" class="px-3 py-1.5 rounded-lg hover:bg-white text-slate-700 hover:text-slate-900 font-bold text-xs transition flex items-center gap-1">
-          <span>📑</span> <span>Reports</span>
-        </a>
-        <a href="./sop/" class="px-3 py-1.5 rounded-lg hover:bg-white text-slate-700 hover:text-slate-900 font-bold text-xs transition flex items-center gap-1">
-          <span>📄</span> <span>SOP</span>
-        </a>
-        <a href="./dashboard/" class="px-3 py-1.5 rounded-lg hover:bg-white text-slate-700 hover:text-slate-900 font-bold text-xs transition flex items-center gap-1">
-          <span>📊</span> <span>Dashboard</span>
-        </a>
-        <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white text-slate-700 hover:text-slate-900 font-bold text-xs transition flex items-center gap-1">
-          <span>📁</span> <span>Projects</span>
-        </a>
-        <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white text-slate-700 hover:text-slate-900 font-bold text-xs transition flex items-center gap-1">
-          <span>📚</span> <span>Documents</span>
-        </a>
-      </nav>
+    </main>
 
-    </div>
-  </header>
-
-  <!-- 2. MAIN WORKSPACE (Fully Fills Available Height, Zero Bottom Gap, Dynamic Card Heights) -->
-  <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-3 flex-1 flex flex-col gap-3.5 overflow-y-auto xl:overflow-hidden">
-
-    <!-- HERO TITLE STRIP (Compact & Clean) -->
-    <div class="flex items-center justify-between flex-shrink-0">
-      <div>
-        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200/80 mb-0.5 font-mono">
-          Engineering Operations Hub
-        </span>
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight">
-          AC Process Engineering Hub
-        </h2>
-      </div>
-
-      <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-500">
-        <span>Departmental Suite</span>
-        <span>&bull;</span>
-        <span class="text-emerald-700 font-bold font-mono">Version 2.0 Live</span>
-      </div>
-    </div>
-
-    <!-- ROW 1: 3 PRIMARY HERO CARDS (flex-[1.3] Dynamic Height, Fills Screen, Task Entry Gradient) -->
-    <div class="flex-[1.3] min-h-[180px] grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-
-      <!-- CARD 1: Task and Monthly Report (Blue Gradient) -->
-      <div class="gradient-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-blue-50/95 via-[#F0F7FF] to-blue-100/90 border border-blue-200/90 shadow-xs hover:border-blue-400">
-        <!-- Top Accent Line -->
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-blue-600"></div>
-
-        <!-- Subtle Watermark Graphic: Bar Chart -->
-        <svg class="absolute right-4 bottom-14 lg:bottom-16 w-36 lg:w-44 h-22 lg:h-26 text-blue-200/70 pointer-events-none opacity-60 group-hover:opacity-85 transition" viewBox="0 0 120 70" fill="currentColor">
-          <rect x="15" y="45" width="11" height="25" rx="2" fill="#93C5FD" />
-          <rect x="33" y="32" width="11" height="38" rx="2" fill="#60A5FA" />
-          <rect x="51" y="22" width="11" height="48" rx="2" fill="#3B82F6" />
-          <rect x="69" y="14" width="11" height="56" rx="2" fill="#2563EB" opacity="0.85" />
-          <rect x="87" y="6" width="11" height="64" rx="2" fill="#1D4ED8" opacity="0.75" />
-          <rect x="105" y="0" width="11" height="70" rx="2" fill="#1E40AF" opacity="0.65" />
-        </svg>
-
-        <!-- Top Row: Icon + Status Pill -->
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-12 h-12 lg:w-13 lg:h-13 rounded-2xl bg-white border border-blue-200/80 flex items-center justify-center text-blue-600 shadow-xs group-hover:scale-105 transition-transform">
-            <svg class="w-6 h-6 lg:w-6.5 lg:h-6.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
-          </div>
-
-          <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-white/95 px-3 py-1 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Active</span>
-            <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
-          </div>
+    <!-- 4. FOOTER -->
+    <footer class="bg-white/95 border-t border-slate-200 py-1.5 px-4 sm:px-6 flex-shrink-0">
+      <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-slate-500 font-mono">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-700">WALTON Hi-Tech Industries PLC</span>
+          <span>&bull;</span>
+          <span>Air Conditioner Process Development Department</span>
         </div>
-
-        <!-- Center Title Area (Vertically Centered via my-auto) -->
-        <div class="my-auto py-2 relative z-10">
-          <h3 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 group-hover:text-blue-700 transition-colors tracking-tight">
-            Task and Monthly Report
-          </h3>
-        </div>
-
-        <!-- Solid Bottom Button -->
-        <div class="z-10 relative pt-2">
-          <a href="./report/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 lg:py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm lg:text-base shadow-md shadow-blue-500/20 transition-all group-hover:gap-2.5 cursor-pointer">
-            <span>Open Report</span>
-            <span>&rarr;</span>
-          </a>
+        <div>
+          <span>acprocess.com &bull; Single Domain Master Suite</span>
         </div>
       </div>
+    </footer>
 
-      <!-- CARD 2: Process Dashboard (Emerald Gradient) -->
-      <div class="gradient-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-emerald-50/95 via-[#F0FDF7] to-emerald-100/90 border border-emerald-200/90 shadow-xs hover:border-emerald-400">
-        <!-- Top Accent Line -->
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-emerald-600"></div>
+  </div>
 
-        <!-- Subtle Watermark Graphic: Wave Curve -->
-        <svg class="absolute right-2 bottom-14 lg:bottom-16 w-38 lg:w-46 h-22 lg:h-26 text-emerald-200/80 pointer-events-none opacity-60 group-hover:opacity-85 transition" viewBox="0 0 140 60" fill="none">
-          <path d="M0,45 C30,50 50,28 75,32 C100,38 115,12 140,8" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" fill="none" />
-          <path d="M0,45 C30,50 50,28 75,32 C100,38 115,12 140,8 L140,60 L0,60 Z" fill="#A7F3D0" opacity="0.45" />
-        </svg>
+  <!-- ========================================================================= -->
+  <!-- AUTHENTICATION GATE & TELEMETRY SCRIPT                                    -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      const AUTH_USER = 'admin';
+      const AUTH_PASS_SHA256 = '93fdd5413238c7a01e4ea315263da646f964b5b27ac31b4f9667039430e61580';
+      const SESSION_KEY = 'acprocess_portal_session_v1';
+      const REMEMBER_KEY = 'acprocess_portal_remember_v1';
+      const REMEMBER_DAYS = 7;
 
-        <!-- Top Row: Icon + Status Pill -->
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-12 h-12 lg:w-13 lg:h-13 rounded-2xl bg-white border border-emerald-200/80 flex items-center justify-center text-emerald-600 shadow-xs group-hover:scale-105 transition-transform">
-            <svg class="w-6 h-6 lg:w-6.5 lg:h-6.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-            </svg>
-          </div>
+      const authGate = document.getElementById('auth-gate');
+      const hubShell = document.getElementById('hub-shell');
+      const loginForm = document.getElementById('portal-login-form');
+      const usernameInput = document.getElementById('login-username');
+      const passwordInput = document.getElementById('login-password');
+      const rememberCheckbox = document.getElementById('login-remember');
+      const errorBox = document.getElementById('login-error-box');
+      const errorText = document.getElementById('login-error-text');
+      const togglePassBtn = document.getElementById('toggle-password-btn');
+      const eyeOpen = document.getElementById('eye-icon-open');
+      const eyeClosed = document.getElementById('eye-icon-closed');
+      const lockBtn = document.getElementById('lock-portal-btn');
 
-          <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-white/95 px-3 py-1 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Live</span>
-            <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
-          </div>
-        </div>
+      // Pure JS SHA-256 fallback so hash verification works even on non-HTTPS localhost / file://
+      function sha256Fallback(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = '';
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
 
-        <!-- Center Title Area -->
-        <div class="my-auto py-2 relative z-10">
-          <h3 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight">
-            Process Dashboard
-          </h3>
-        </div>
+        const hash = sha256Fallback.h = sha256Fallback.h || [];
+        const k = sha256Fallback.k = sha256Fallback.k || [];
+        let primeCounter = k.length;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
 
-        <!-- Solid Bottom Button -->
-        <div class="z-10 relative pt-2">
-          <a href="./dashboard/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 lg:py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm lg:text-base shadow-md shadow-emerald-500/20 transition-all group-hover:gap-2.5 cursor-pointer">
-            <span>Open Dashboard</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-      </div>
+        const padded = ascii + '\x80';
+        const byteArr = [];
+        for (let i = 0; i < padded.length; i++) byteArr.push(padded.charCodeAt(i));
+        while (byteArr.length % 64 !== 56) byteArr.push(0);
 
-      <!-- CARD 3: SOP Making (Orange Gradient) -->
-      <div class="gradient-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-orange-50/95 via-[#FFF9F3] to-orange-100/90 border border-orange-200/90 shadow-xs hover:border-orange-400">
-        <!-- Top Accent Line -->
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-orange-500"></div>
+        for (let i = 0; i < byteArr.length; i++) {
+          words[i >> 2] |= byteArr[i] << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
 
-        <!-- Subtle Watermark Graphic: Document Sheets -->
-        <svg class="absolute right-4 bottom-14 lg:bottom-16 w-30 lg:w-36 h-22 lg:h-26 text-orange-200/80 pointer-events-none opacity-60 group-hover:opacity-85 transition" viewBox="0 0 90 70" fill="none">
-          <rect x="25" y="5" width="52" height="60" rx="4" fill="#FED7AA" stroke="#FB923C" stroke-width="1.5" />
-          <line x1="33" y1="18" x2="65" y2="18" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="33" y1="27" x2="60" y2="27" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" />
-          <rect x="10" y="14" width="52" height="60" rx="4" fill="#FFEDD5" stroke="#FB923C" stroke-width="1.5" />
-          <line x1="18" y1="27" x2="50" y2="27" stroke="#EA580C" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="18" y1="36" x2="45" y2="36" stroke="#EA580C" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
+        const h = hash.slice(0);
+        for (let j = 0; j < words.length;) {
+          const w = words.slice(j, j += 16);
+          const oldHash = h.slice(0);
 
-        <!-- Top Row: Icon + Status Pill -->
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-12 h-12 lg:w-13 lg:h-13 rounded-2xl bg-white border border-orange-200/80 flex items-center justify-center text-orange-600 shadow-xs group-hover:scale-105 transition-transform">
-            <svg class="w-6 h-6 lg:w-6.5 lg:h-6.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
-          </div>
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = h[0], e = h[4];
+            const temp1 = h[7]
+              + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+              + ((e & h[5]) ^ ((~e) & h[6]))
+              + k[i]
+              + (w[i] = (i < 16) ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+              + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
 
-          <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-white/95 px-3 py-1 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Operational</span>
-            <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
-          </div>
-        </div>
+            h.unshift((temp1 + temp2) | 0);
+            h.pop();
+            h[4] = (h[4] + temp1) | 0;
+          }
+          for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+        }
 
-        <!-- Center Title Area -->
-        <div class="my-auto py-2 relative z-10">
-          <h3 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 group-hover:text-orange-700 transition-colors tracking-tight">
-            SOP Making
-          </h3>
-        </div>
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const b = (h[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? '0' : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
 
-        <!-- Solid Bottom Button -->
-        <div class="z-10 relative pt-2">
-          <a href="./sop/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 lg:py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm lg:text-base shadow-md shadow-orange-500/20 transition-all group-hover:gap-2.5 cursor-pointer">
-            <span>Open SOP System</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-      </div>
+      async function hashPassword(text) {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          try {
+            const bytes = new TextEncoder().encode(text);
+            const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+          } catch (e) {
+            return sha256Fallback(unescape(encodeURIComponent(text)));
+          }
+        }
+        return sha256Fallback(unescape(encodeURIComponent(text)));
+      }
 
-    </div>
+      function isSessionValid() {
+        try {
+          if (sessionStorage.getItem(SESSION_KEY) === 'unlocked') return true;
+          const remRaw = localStorage.getItem(REMEMBER_KEY);
+          if (remRaw) {
+            const parsed = JSON.parse(remRaw);
+            if (parsed && parsed.expiresAt && Date.now() < parsed.expiresAt) {
+              sessionStorage.setItem(SESSION_KEY, 'unlocked');
+              return true;
+            }
+            localStorage.removeItem(REMEMBER_KEY);
+          }
+        } catch (e) {}
+        return false;
+      }
 
-    <!-- ROW 2: 4 SPECIALIZED SUB-CARDS (flex-1 Dynamic Height, Perfectly Proportioned 4-Grid, Task Entry Gradient) -->
-    <div class="flex-1 min-h-[140px] grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      function showPortal() {
+        authGate.classList.add('is-unlocked');
+        hubShell.classList.remove('is-locked');
+        hubShell.classList.add('animate-reveal');
+      }
 
-      <!-- SUB-CARD 1: BOM Observation Report (Purple Gradient) -->
-      <div class="gradient-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-purple-50/95 via-[#FAF6FF] to-purple-100/90 border border-purple-200/90 shadow-xs hover:border-purple-400">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-purple-600"></div>
-        
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white border border-purple-200/80 flex items-center justify-center text-purple-600 shadow-2xs group-hover:scale-105 transition-transform">
-            <svg class="w-4.5 h-4.5 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-            </svg>
-          </div>
-          <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-white/95 px-2 py-0.5 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>Live</span>
-            <span class="text-slate-400 font-normal">&gt;</span>
-          </div>
-        </div>
+      function lockPortal() {
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(REMEMBER_KEY);
+        } catch (e) {}
+        hubShell.classList.add('is-locked');
+        authGate.classList.remove('is-unlocked');
+        if (passwordInput) passwordInput.value = '';
+        if (errorBox) errorBox.classList.add('hidden');
+        if (usernameInput) usernameInput.focus();
+      }
 
-        <div class="my-auto py-1.5 relative z-10">
-          <h4 class="text-xs sm:text-sm lg:text-base font-bold text-slate-900 group-hover:text-purple-700 transition-colors line-clamp-2 leading-snug" title="BOM Observation Report">
-            BOM Observation Report
-          </h4>
-        </div>
+      function showError(msg) {
+        errorText.textContent = msg;
+        errorBox.classList.remove('hidden');
+        const card = loginForm.closest('.rounded-3xl');
+        if (card) {
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+        }
+      }
 
-        <div class="pt-1.5 relative z-10">
-          <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer" 
-             class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-purple-600 text-purple-700 hover:text-white font-bold text-xs border border-purple-200 shadow-2xs transition-all cursor-pointer">
-            <span>Open System</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-      </div>
+      // Initialize lock/unlock state immediately
+      if (isSessionValid()) {
+        showPortal();
+      } else if (usernameInput) {
+        usernameInput.focus();
+      }
 
-      <!-- SUB-CARD 2: Critical Item Analysis Dashboard (Sky Blue Gradient) -->
-      <div class="gradient-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-sky-50/95 via-[#F0F9FF] to-sky-100/90 border border-sky-200/90 shadow-xs hover:border-sky-400">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-sky-500"></div>
+      // Toggle password visibility
+      if (togglePassBtn) {
+        togglePassBtn.addEventListener('click', function () {
+          const isPwd = passwordInput.type === 'password';
+          passwordInput.type = isPwd ? 'text' : 'password';
+          eyeOpen.classList.toggle('hidden', isPwd);
+          eyeClosed.classList.toggle('hidden', !isPwd);
+        });
+      }
 
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center text-sky-600 shadow-2xs group-hover:scale-105 transition-transform">
-            <svg class="w-4.5 h-4.5 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-            </svg>
-          </div>
-          <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-white/95 px-2 py-0.5 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>Operational</span>
-            <span class="text-slate-400 font-normal">&gt;</span>
-          </div>
-        </div>
+      // Handle Login Submission
+      if (loginForm) {
+        loginForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          errorBox.classList.add('hidden');
 
-        <div class="my-auto py-1.5 relative z-10">
-          <h4 class="text-xs sm:text-sm lg:text-base font-bold text-slate-900 group-hover:text-sky-700 transition-colors line-clamp-2 leading-snug" title="Critical Item Analysis Dashboard">
-            Critical Item Analysis Dashboard
-          </h4>
-        </div>
+          const enteredUser = (usernameInput.value || '').trim().toLowerCase();
+          const enteredPass = passwordInput.value || '';
 
-        <div class="pt-1.5 relative z-10">
-          <a href="https://docs.google.com/spreadsheets/d/11IAHdcCgsJ_7JAWLdVRZBzATEXAkPb-aK546l71FHSg/edit?gid=1246335470#gid=1246335470" target="_blank" rel="noopener noreferrer" 
-             class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-sky-600 text-sky-700 hover:text-white font-bold text-xs border border-sky-200 shadow-2xs transition-all cursor-pointer">
-            <span>Open Analytics</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-      </div>
+          if (!enteredUser || !enteredPass) {
+            showError('Please enter both login ID and password.');
+            return;
+          }
 
-      <!-- SUB-CARD 3: Microchannel Market Analysis Dashboard (Rose/Red Gradient) -->
-      <div class="gradient-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-rose-50/95 via-[#FFF4F6] to-rose-100/90 border border-rose-200/90 shadow-xs hover:border-rose-400">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-rose-500"></div>
+          const digest = await hashPassword(enteredPass);
+          if (enteredUser === AUTH_USER && digest === AUTH_PASS_SHA256) {
+            try {
+              sessionStorage.setItem(SESSION_KEY, 'unlocked');
+              if (rememberCheckbox && rememberCheckbox.checked) {
+                localStorage.setItem(REMEMBER_KEY, JSON.stringify({
+                  user: AUTH_USER,
+                  expiresAt: Date.now() + REMEMBER_DAYS * 24 * 60 * 60 * 1000
+                }));
+              } else {
+                localStorage.removeItem(REMEMBER_KEY);
+              }
+            } catch (err) {}
+            showPortal();
+          } else {
+            showError('Invalid login ID or password. Access denied.');
+            passwordInput.value = '';
+            passwordInput.focus();
+          }
+        });
+      }
 
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white border border-rose-200/80 flex items-center justify-center text-rose-600 shadow-2xs group-hover:scale-105 transition-transform">
-            <svg class="w-4.5 h-4.5 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-            </svg>
-          </div>
-          <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-white/95 px-2 py-0.5 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>Operational</span>
-            <span class="text-slate-400 font-normal">&gt;</span>
-          </div>
-        </div>
+      if (lockBtn) {
+        lockBtn.addEventListener('click', lockPortal);
+      }
 
-        <div class="my-auto py-1.5 relative z-10">
-          <h4 class="text-xs sm:text-sm lg:text-base font-bold text-slate-900 group-hover:text-rose-700 transition-colors line-clamp-2 leading-snug" title="Microchannel Market Analysis Dashboard">
-            Microchannel Market Analysis Dashboard
-          </h4>
-        </div>
-
-        <div class="pt-1.5 relative z-10">
-          <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer" 
-             class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs border border-rose-200 shadow-2xs transition-all cursor-pointer">
-            <span>Open System</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- SUB-CARD 4: BOM Observation Report (Amber/Yellow Gradient) -->
-      <div class="gradient-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-amber-50/95 via-[#FFFDF5] to-amber-100/90 border border-amber-200/90 shadow-xs hover:border-amber-400">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
-
-        <div class="flex items-center justify-between relative z-10">
-          <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white border border-amber-200/80 flex items-center justify-center text-amber-600 shadow-2xs group-hover:scale-105 transition-transform">
-            <svg class="w-4.5 h-4.5 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-            </svg>
-          </div>
-          <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-white/95 px-2 py-0.5 rounded-full border border-emerald-200/90 shadow-2xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>Active</span>
-            <span class="text-slate-400 font-normal">&gt;</span>
-          </div>
-        </div>
-
-        <div class="my-auto py-1.5 relative z-10">
-          <h4 class="text-xs sm:text-sm lg:text-base font-bold text-slate-900 group-hover:text-amber-700 transition-colors line-clamp-2 leading-snug" title="BOM Observation Report">
-            BOM Observation Report
-          </h4>
-        </div>
-
-        <div class="pt-1.5 relative z-10">
-          <a href="https://mdrafiulanam1994.github.io/BOM-Automation-Dashboard/" target="_blank" rel="noopener noreferrer" 
-             class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-amber-600 text-amber-800 hover:text-white font-bold text-xs border border-amber-200 shadow-2xs transition-all cursor-pointer">
-            <span>Open System</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- 3. SYSTEM STATUS BAR (Pinned Right Below Cards, No Blank Void) -->
-    <div class="bg-white/95 border border-slate-200/90 rounded-xl p-2.5 sm:p-3 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-2.5 flex-shrink-0">
-      <div class="flex items-center gap-2">
-        <div class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs">
-          ✔
-        </div>
-        <span class="text-xs font-black text-slate-800">System Status</span>
-      </div>
-      
-      <div class="flex items-center gap-3 sm:gap-6 flex-wrap text-[11px] font-medium text-slate-600 justify-center">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Production <strong class="text-emerald-700 font-semibold font-mono">Connected</strong></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>TMS Bridge <strong class="text-emerald-700 font-semibold font-mono">Synced</strong></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Task &amp; Report <strong class="text-emerald-700 font-semibold font-mono">Updated</strong></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>SOP Making <strong class="text-emerald-700 font-semibold font-mono">Operational</strong></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>KPI Data <strong class="text-emerald-700 font-semibold font-mono">Synced</strong></span>
-        </div>
-      </div>
-
-      <a href="./dashboard/" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 transition flex items-center gap-1">
-        <span>All Systems Operational</span>
-        <span>&rarr;</span>
-      </a>
-    </div>
-
-  </main>
-
-  <!-- 4. FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-1.5 px-4 sm:px-6 flex-shrink-0">
-    <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-slate-400 font-mono">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-slate-600">WALTON Hi-Tech Industries PLC</span>
-        <span>&bull;</span>
-        <span>Air Conditioner Process Development Department</span>
-      </div>
-      <div>
-        <span>acprocess.com &bull; Single Domain Master Suite</span>
-      </div>
-    </div>
-  </footer>
+      // Live Plant Telemetry Clock (Bangladesh Standard Time)
+      function updatePlantClock() {
+        const el = document.getElementById('live-plant-clock');
+        if (!el) return;
+        try {
+          el.textContent = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Dhaka',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          }).format(new Date()).toUpperCase();
+        } catch (e) {
+          el.textContent = new Date().toLocaleTimeString();
+        }
+      }
+      updatePlantClock();
+      setInterval(updatePlantClock, 1000);
+    })();
+  </script>
 
 </body>
 </html>
