@@ -28,19 +28,19 @@
 
   <style>
     :root {
-      --bg-canvas: #EDF2FA;
+      --bg-canvas: #EEF3FA;
       --navy-ink: #0B1528;
       --walton-red: #D91E2A;
     }
 
-    /* Engineering Dot-Grid Canvas with Soft Spectral Blooms */
+    /* Architectural Blueprint Canvas with Multi-Chromatic Ambient Blooms */
     .hub-canvas {
       background-color: var(--bg-canvas);
       background-image:
-        radial-gradient(at 8% 12%, rgba(37, 99, 235, 0.12) 0px, transparent 42%),
-        radial-gradient(at 92% 10%, rgba(16, 185, 129, 0.11) 0px, transparent 40%),
-        radial-gradient(at 85% 92%, rgba(249, 115, 22, 0.10) 0px, transparent 42%),
-        radial-gradient(at 15% 88%, rgba(139, 92, 246, 0.10) 0px, transparent 40%),
+        radial-gradient(at 6% 8%, rgba(37, 99, 235, 0.14) 0px, transparent 42%),
+        radial-gradient(at 94% 12%, rgba(16, 185, 129, 0.13) 0px, transparent 40%),
+        radial-gradient(at 88% 88%, rgba(249, 115, 22, 0.12) 0px, transparent 42%),
+        radial-gradient(at 12% 86%, rgba(139, 92, 246, 0.12) 0px, transparent 40%),
         radial-gradient(#CBD5E1 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
     }
@@ -49,27 +49,37 @@
     .auth-backdrop {
       background-color: #070F1E;
       background-image:
-        radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 82% 20%, rgba(6, 182, 212, 0.22) 0%, transparent 40%),
-        radial-gradient(circle at 75% 82%, rgba(217, 30, 42, 0.20) 0%, transparent 45%),
-        radial-gradient(circle at 22% 80%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.30) 0%, transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(6, 182, 212, 0.24) 0%, transparent 40%),
+        radial-gradient(circle at 75% 82%, rgba(217, 30, 42, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 22% 80%, rgba(124, 58, 237, 0.24) 0%, transparent 42%),
         linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
         linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
     }
 
-    /* Spectral Horizon Accent Bar */
+    /* Hero Technical Mesh Pattern */
+    .hero-mesh {
+      background-image:
+        radial-gradient(circle at 90% 15%, rgba(6, 182, 212, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 20% 90%, rgba(217, 30, 42, 0.22) 0%, transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Prismatic Horizon Accent Bar */
     .spectral-bar {
       background: linear-gradient(90deg, #2563EB 0%, #06B6D4 25%, #10B981 50%, #F59E0B 75%, #E11D48 100%);
     }
 
-    /* Executive Card Lift & Specular Glow */
+    /* Bento Card Lift & Hover Physics */
     .hub-card {
       transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
     }
     .hub-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 20px 36px -10px rgba(15, 23, 42, 0.14), 0 6px 12px -4px rgba(15, 23, 42, 0.06);
+      transform: translateY(-4px);
+      box-shadow: 0 22px 40px -12px rgba(15, 23, 42, 0.16), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
     }
 
     @keyframes shakeError {
@@ -82,14 +92,14 @@
     }
 
     @keyframes fadeReveal {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-reveal {
       animation: fadeReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Prevent unauthenticated flash before JS check */
+    /* Strict Lockout Display Rules */
     #hub-shell.is-locked {
       display: none !important;
     }
@@ -105,24 +115,19 @@
   <!-- ========================================================================= -->
   <section id="auth-gate" class="auth-backdrop min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
     <div class="w-full max-w-[440px] relative z-10 animate-reveal">
-      <!-- Outer Luminous Gradient Frame -->
-      <div class="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/70 via-cyan-400/50 to-rose-500/70 shadow-2xl shadow-black/60">
+      <div class="rounded-3xl p-[1.5px] bg-gradient-to-br from-blue-500/80 via-cyan-400/60 to-rose-500/80 shadow-2xl shadow-black/70">
         <div class="bg-[#0C172B]/95 backdrop-blur-xl rounded-[22.5px] overflow-hidden">
-          <!-- Spectral Top Ribbon -->
           <div class="h-1.5 w-full spectral-bar"></div>
 
           <div class="p-6 sm:p-8">
-            <!-- Brand Header -->
             <div class="flex items-center gap-3.5 mb-6">
-              <div class="h-12 w-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-lg shadow-blue-950/40 flex-shrink-0">
-                <img src="./assets/img/walton_logo.png" alt="Walton Logo" class="h-full w-auto object-contain" />
+              <div class="h-12 w-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-lg flex-shrink-0 overflow-hidden">
+                <img src="./assets/img/walton_logo.png" alt="Walton Logo" style="height: 32px; width: auto; max-width: 100%; object-fit: contain;" />
               </div>
               <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-500/20 text-cyan-300 border border-cyan-400/30">
-                    Protected Portal
-                  </span>
-                </div>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-500/20 text-cyan-300 border border-cyan-400/30">
+                  Protected Portal
+                </span>
                 <h1 class="text-xl font-display font-extrabold text-white tracking-tight mt-1">
                   AC Process Engineering Hub
                 </h1>
@@ -130,10 +135,8 @@
               </div>
             </div>
 
-            <!-- Divider -->
             <div class="h-px bg-gradient-to-r from-transparent via-slate-700/80 to-transparent mb-6"></div>
 
-            <!-- Login Form -->
             <form id="portal-login-form" class="space-y-4" novalidate>
               <div>
                 <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
@@ -182,18 +185,17 @@
                     aria-label="Toggle password visibility"
                     class="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white transition cursor-pointer"
                   >
-                    <svg id="eye-icon-open" class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg id="eye-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                     </svg>
-                    <svg id="eye-icon-closed" class="w-4.5 h-4.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg id="eye-icon-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
                     </svg>
                   </button>
                 </div>
               </div>
 
-              <!-- Error Banner -->
               <div id="login-error-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-200 flex items-center gap-2">
                 <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -201,7 +203,6 @@
                 <span id="login-error-text">Invalid login ID or password.</span>
               </div>
 
-              <!-- Remember Device Option -->
               <div class="flex items-center justify-between text-xs pt-0.5">
                 <label class="inline-flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer select-none">
                   <input id="login-remember" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500/30 cursor-pointer" />
@@ -213,7 +214,6 @@
                 </span>
               </div>
 
-              <!-- Submit Button -->
               <button
                 type="submit"
                 id="login-submit-btn"
@@ -226,7 +226,6 @@
               </button>
             </form>
 
-            <!-- Footer Note -->
             <div class="mt-6 pt-4 border-t border-slate-800/90 flex items-center justify-between text-[10.5px] font-mono text-slate-500">
               <span>acprocess.com</span>
               <span>AC Process Development Dept.</span>
@@ -238,65 +237,62 @@
   </section>
 
   <!-- ========================================================================= -->
-  <!-- MAIN HUB PORTAL (Revealed after successful authentication)                -->
+  <!-- MAIN HUB PORTAL (Command Bento Layout — Revealed After Authentication)    -->
   <!-- ========================================================================= -->
-  <div id="hub-shell" class="is-locked hub-canvas min-h-screen xl:h-screen xl:overflow-hidden flex flex-col">
+  <div id="hub-shell" class="is-locked hub-canvas min-h-screen flex flex-col justify-between">
 
-    <!-- Prismatic Top Hairline Ribbon -->
+    <!-- Top Prismatic Accent Ribbon -->
     <div class="h-1 w-full spectral-bar flex-shrink-0 z-40"></div>
 
     <!-- 1. TOP HEADER -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 flex-shrink-0 z-30 shadow-xs">
-      <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 shadow-xs">
+      <div class="max-w-[1640px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
 
-        <!-- Left: Walton Logo + Department Title -->
-        <div class="flex items-center gap-3 flex-shrink-0">
-          <a href="/" class="flex items-center gap-2.5 group">
-            <div class="h-10 w-auto flex items-center justify-center p-1 bg-gradient-to-br from-white to-slate-50 rounded-xl border border-slate-200 shadow-2xs group-hover:border-blue-400 transition">
-              <img src="./assets/img/walton_logo.png" alt="Walton Logo" class="h-7.5 w-auto object-contain" />
-            </div>
-            <div class="border-l border-slate-200 pl-3 py-0.5">
-              <div class="flex items-center gap-2">
-                <span class="text-sm sm:text-base font-display font-extrabold text-slate-900 tracking-tight leading-none">
-                  AC Process Development
-                </span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-2xs font-sans">
-                  Engineering Hub
-                </span>
-              </div>
-              <span class="text-[9.5px] font-bold tracking-wider text-slate-400 uppercase font-mono mt-0.5 block">
-                Walton Hi-Tech Industries PLC
+        <!-- Left: Walton Logo (Strictly Constrained Height) + Department Identity -->
+        <a href="/" class="flex items-center gap-3 group flex-shrink-0">
+          <div class="h-10 px-2.5 bg-white rounded-xl border border-slate-200 shadow-2xs group-hover:border-blue-400 transition flex items-center justify-center overflow-hidden">
+            <img src="./assets/img/walton_logo.png" alt="Walton Logo" style="height: 28px; width: auto; max-width: 110px; object-fit: contain; display: block;" />
+          </div>
+          <div class="border-l border-slate-200 pl-3 hidden sm:block">
+            <div class="flex items-center gap-2">
+              <span class="text-base font-display font-extrabold text-slate-900 tracking-tight leading-none">
+                AC Process Development
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-2xs">
+                Engineering Hub
               </span>
             </div>
-          </a>
-        </div>
+            <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono mt-0.5 block">
+              Walton Hi-Tech Industries PLC
+            </span>
+          </div>
+        </a>
 
-        <!-- Center/Right: Navigation Tabs + Lock Control -->
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <nav class="flex items-center gap-1 bg-slate-100/95 p-1 rounded-xl border border-slate-200/90 shadow-inner flex-wrap">
-            <a href="/" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition">
+        <!-- Right: Segmented Navigation & Security Lock -->
+        <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+          <nav class="flex items-center gap-1 bg-slate-100/95 p-1 rounded-xl border border-slate-200/90 shadow-inner">
+            <a href="/" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 whitespace-nowrap">
               <span>🏠</span> <span>Home</span>
             </a>
-            <a href="./report/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-blue-700 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+            <a href="./report/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-blue-700 text-slate-700 font-bold text-xs transition flex items-center gap-1 whitespace-nowrap">
               <span>📑</span> <span>Reports</span>
             </a>
-            <a href="./sop/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-orange-600 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+            <a href="./sop/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-orange-600 text-slate-700 font-bold text-xs transition flex items-center gap-1 whitespace-nowrap">
               <span>📄</span> <span>SOP</span>
             </a>
-            <a href="./dashboard/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-emerald-700 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+            <a href="./dashboard/" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-emerald-700 text-slate-700 font-bold text-xs transition flex items-center gap-1 whitespace-nowrap">
               <span>📊</span> <span>Dashboard</span>
             </a>
-            <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-rose-600 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+            <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-rose-600 text-slate-700 font-bold text-xs transition flex items-center gap-1 whitespace-nowrap">
               <span>📁</span> <span>Projects</span>
             </a>
-            <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-purple-700 text-slate-700 font-bold text-xs transition flex items-center gap-1">
+            <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-purple-700 text-slate-700 font-bold text-xs transition flex items-center gap-1 whitespace-nowrap">
               <span>📚</span> <span>Documents</span>
             </a>
           </nav>
 
-          <!-- Session Badge & Lock Button -->
-          <div class="flex items-center gap-1.5 pl-1">
-            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>admin</span>
             </span>
@@ -304,7 +300,7 @@
               type="button"
               id="lock-portal-btn"
               title="Lock Portal Session"
-              class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-600 text-white text-[11px] font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-[#D91E2A] text-white text-[11px] font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
@@ -318,327 +314,388 @@
     </header>
 
     <!-- 2. MAIN WORKSPACE -->
-    <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex-1 flex flex-col gap-3 overflow-y-auto xl:overflow-hidden">
+    <main class="max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 flex-1 flex flex-col gap-4 sm:gap-5">
 
-      <!-- SIGNATURE COMMAND BANNER (Midnight Navy + Spectral Horizon Edge) -->
-      <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#0B1528] via-[#132347] to-[#1A1A40] text-white shadow-md flex-shrink-0 border border-slate-800">
-        <!-- Subtle ambient glow inside banner -->
-        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-cyan-500/15 blur-2xl pointer-events-none"></div>
-        <div class="absolute left-1/3 -bottom-16 w-64 h-40 rounded-full bg-blue-600/20 blur-2xl pointer-events-none"></div>
+      <!-- SECTION 1: ASYMMETRIC COMMAND HERO DECK (8 Cols Command + 4 Cols Live Plant Telemetry) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-        <div class="relative z-10 px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-3.5">
-            <div class="hidden sm:flex w-10 h-10 rounded-xl bg-gradient-to-br from-[#D91E2A] to-orange-500 items-center justify-center shadow-lg shadow-rose-900/40 flex-shrink-0">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-              </svg>
+        <!-- Left 8 Cols: Colorful Navy-Indigo Command Showcase -->
+        <div class="lg:col-span-8 rounded-3xl hero-mesh bg-gradient-to-br from-[#0B1736] via-[#13295E] to-[#1D4ED8] text-white p-5 sm:p-6 shadow-lg border border-blue-900/50 relative overflow-hidden flex flex-col justify-between">
+          <div class="relative z-10 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#D91E2A] text-white shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                Engineering Operations Hub
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-white/10 text-cyan-200 border border-white/15">
+                AC Process Development Dept.
+              </span>
             </div>
+
             <div>
-              <div class="flex items-center gap-2 mb-0.5">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold uppercase tracking-wider bg-[#D91E2A]/90 text-white shadow-2xs">
-                  Engineering Operations Hub
-                </span>
-                <span class="hidden md:inline-block text-[10px] font-mono text-cyan-300/90">
-                  7 Integrated Systems
+              <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-display font-black tracking-tight leading-tight text-white">
+                AC Process Engineering Hub
+              </h1>
+              <p class="text-xs sm:text-sm text-blue-100/85 mt-1.5 max-w-2xl leading-relaxed">
+                Centralized command portal for monthly performance slides, real-time factory KPI telemetry, line SOP standards, and BOM &amp; component analytics.
+              </p>
+            </div>
+          </div>
+
+          <!-- Colorful Quick Telemetry Strip inside Hero -->
+          <div class="relative z-10 mt-4 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[11px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Production Connected
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 text-[11px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                TMS Bridge Synced
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/35 text-amber-200 text-[11px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                7 Modules Ready
+              </span>
+            </div>
+
+            <a href="./report/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-blue-900 hover:bg-cyan-300 font-bold text-xs shadow-sm transition">
+              <span>Quick Open Report</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Vibrant Live Clock & Departmental Suite Card -->
+        <div class="lg:col-span-4 rounded-3xl bg-gradient-to-br from-[#0F766E] via-[#0D9488] to-[#0284C7] text-white p-5 sm:p-6 shadow-lg border border-teal-500/40 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-teal-100 font-bold">Departmental Suite</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10.5px] font-mono font-bold border border-white/25">
+              <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+              Version 2.0 Live
+            </span>
+          </div>
+
+          <div class="relative z-10 my-3">
+            <div id="live-plant-clock" class="text-2xl sm:text-3xl font-mono font-bold tracking-tight text-white">
+              --:--:--
+            </div>
+            <div id="live-plant-date" class="text-xs font-medium text-teal-100/90 mt-0.5">
+              Plant Standard Time (Dhaka)
+            </div>
+          </div>
+
+          <div class="relative z-10 pt-3 border-t border-white/20 flex items-center justify-between">
+            <span class="text-xs font-semibold text-white/90">All Systems Operational</span>
+            <a href="./dashboard/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/35 hover:bg-slate-950/55 border border-white/20 text-white text-xs font-bold transition">
+              <span>Live Telemetry</span>
+              <span>&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SECTION 2: 3 PRIMARY CORE PLATFORMS (Rich Structured Feature Cards) -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-gradient-to-b from-blue-600 to-indigo-600"></span>
+            <h2 class="text-xs sm:text-sm font-display font-extrabold uppercase tracking-wider text-slate-700">
+              Core Engineering Platforms
+            </h2>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500 hidden sm:inline">Primary Departmental Workbenches</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+          <!-- CARD 1: Task and Monthly Report (Royal Cobalt & Indigo) -->
+          <div class="hub-card rounded-2xl bg-white border border-blue-200/90 hover:border-blue-500 shadow-sm overflow-hidden flex flex-col justify-between group">
+            <!-- Colorful Top Header Band -->
+            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-4 sm:p-5 text-white relative overflow-hidden">
+              <svg class="absolute right-3 -bottom-2 w-28 h-20 text-white/15 pointer-events-none group-hover:scale-105 transition" viewBox="0 0 120 70" fill="currentColor">
+                <rect x="15" y="42" width="12" height="28" rx="3" />
+                <rect x="35" y="28" width="12" height="42" rx="3" />
+                <rect x="55" y="18" width="12" height="52" rx="3" />
+                <rect x="75" y="8" width="12" height="62" rx="3" />
+                <rect x="95" y="0" width="12" height="70" rx="3" />
+              </svg>
+
+              <div class="flex items-center justify-between relative z-10">
+                <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shadow-sm">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-full shadow-2xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Active</span>
                 </span>
               </div>
-              <h2 class="text-lg sm:text-xl lg:text-2xl font-display font-black tracking-tight leading-tight text-white">
-                AC Process Engineering Hub
-              </h2>
+
+              <h3 class="text-xl lg:text-2xl font-display font-black tracking-tight mt-3.5 relative z-10">
+                Task and Monthly Report
+              </h3>
+            </div>
+
+            <!-- Structured Body Content -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-blue-50/40 gap-4">
+              <div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Manage engineer task entries, curate Slide Studio photo layouts, track cost savings, and export executive PPTX decks.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-semibold">Slide Studio</span>
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10.5px] font-semibold">PPTX Export</span>
+                  <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 text-[10.5px] font-semibold">Cross-PC Sync</span>
+                </div>
+              </div>
+
+              <a href="./report/" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition-all group-hover:gap-3">
+                <span>Open Report</span>
+                <span>&rarr;</span>
+              </a>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <div class="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 flex items-center gap-2 text-xs">
-              <span class="text-slate-300 font-medium hidden sm:inline">Departmental Suite</span>
-              <span class="text-slate-500 hidden sm:inline">&bull;</span>
-              <span id="live-plant-clock" class="font-mono font-bold text-cyan-300">--:--:--</span>
-            </div>
-            <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold font-mono flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Version 2.0 Live</span>
-            </div>
-          </div>
-        </div>
-        <!-- Bottom Spectral Edge -->
-        <div class="h-1 w-full spectral-bar"></div>
-      </div>
-
-      <!-- ROW 1: 3 PRIMARY HERO CARDS (Colorful Jewel-Spectrum Launchpads) -->
-      <div class="flex-[1.3] min-h-[185px] grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-
-        <!-- CARD 1: Task and Monthly Report (Vibrant Cobalt -> Indigo) -->
-        <div class="hub-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#EFF6FF] via-[#E0ECFF] to-[#DBEAFE] border-2 border-blue-300/80 hover:border-blue-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500"></div>
-
-          <!-- Watermark Bar Chart -->
-          <svg class="absolute right-4 bottom-16 w-36 lg:w-44 h-24 text-blue-400/35 pointer-events-none group-hover:scale-105 group-hover:opacity-90 transition duration-300" viewBox="0 0 120 70" fill="currentColor">
-            <rect x="15" y="45" width="11" height="25" rx="3" fill="#60A5FA" />
-            <rect x="33" y="32" width="11" height="38" rx="3" fill="#3B82F6" />
-            <rect x="51" y="22" width="11" height="48" rx="3" fill="#2563EB" />
-            <rect x="69" y="14" width="11" height="56" rx="3" fill="#4F46E5" opacity="0.85" />
-            <rect x="87" y="6" width="11" height="64" rx="3" fill="#4338CA" opacity="0.75" />
-            <rect x="105" y="0" width="11" height="70" rx="3" fill="#1D4ED8" opacity="0.7" />
-          </svg>
-
-          <!-- Top Row -->
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          <!-- CARD 2: Process Dashboard (Vivid Emerald & Teal) -->
+          <div class="hub-card rounded-2xl bg-white border border-emerald-200/90 hover:border-emerald-500 shadow-sm overflow-hidden flex flex-col justify-between group">
+            <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-4 sm:p-5 text-white relative overflow-hidden">
+              <svg class="absolute right-2 -bottom-1 w-36 h-20 text-white/20 pointer-events-none group-hover:scale-105 transition" viewBox="0 0 140 60" fill="none">
+                <path d="M0,45 C30,50 50,25 75,30 C100,36 115,10 140,6" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                <path d="M0,45 C30,50 50,25 75,30 C100,36 115,10 140,6 L140,60 L0,60 Z" fill="currentColor" opacity="0.25" />
               </svg>
+
+              <div class="flex items-center justify-between relative z-10">
+                <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shadow-sm">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                  </svg>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-full shadow-2xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Live</span>
+                </span>
+              </div>
+
+              <h3 class="text-xl lg:text-2xl font-display font-black tracking-tight mt-3.5 relative z-10">
+                Process Dashboard
+              </h3>
             </div>
 
-            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white/95 px-3 py-1 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Active</span>
-              <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-emerald-50/40 gap-4">
+              <div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Monitor AC assembly line capacity, SAM balancing, workstation machines, PPE allocation, and operational KPIs.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10.5px] font-semibold">Line Capacity</span>
+                  <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200 text-[10.5px] font-semibold">SAM &amp; Costs</span>
+                  <span class="px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 border border-cyan-200 text-[10.5px] font-semibold">Machines</span>
+                </div>
+              </div>
+
+              <a href="./dashboard/" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all group-hover:gap-3">
+                <span>Open Dashboard</span>
+                <span>&rarr;</span>
+              </a>
             </div>
           </div>
 
-          <!-- Center Title Area -->
-          <div class="my-auto py-2 relative z-10">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-700/90">Monthly Reporting &amp; Slides</span>
-            <h3 class="text-xl sm:text-2xl lg:text-[26px] font-display font-black text-slate-900 group-hover:text-blue-700 transition-colors tracking-tight leading-tight mt-0.5">
-              Task and Monthly Report
-            </h3>
-          </div>
-
-          <!-- Action Button -->
-          <div class="z-10 relative pt-1">
-            <a href="./report/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm lg:text-base shadow-lg shadow-blue-600/25 transition-all group-hover:gap-3 cursor-pointer">
-              <span>Open Report</span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- CARD 2: Process Dashboard (Vibrant Emerald -> Teal) -->
-        <div class="hub-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#ECFDF5] via-[#D1FAE5]/70 to-[#CCFBF1] border-2 border-emerald-300/80 hover:border-emerald-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
-
-          <!-- Watermark Wave -->
-          <svg class="absolute right-2 bottom-16 w-40 lg:w-48 h-24 pointer-events-none opacity-65 group-hover:scale-105 group-hover:opacity-90 transition duration-300" viewBox="0 0 140 60" fill="none">
-            <path d="M0,45 C30,50 50,28 75,32 C100,38 115,12 140,8" stroke="#059669" stroke-width="3" stroke-linecap="round" fill="none" />
-            <path d="M0,45 C30,50 50,28 75,32 C100,38 115,12 140,8 L140,60 L0,60 Z" fill="#34D399" opacity="0.32" />
-          </svg>
-
-          <!-- Top Row -->
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/30 group-hover:scale-105 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          <!-- CARD 3: SOP Making (Vibrant Orange, Amber & Rose) -->
+          <div class="hub-card rounded-2xl bg-white border border-orange-200/90 hover:border-orange-500 shadow-sm overflow-hidden flex flex-col justify-between group">
+            <div class="bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 p-4 sm:p-5 text-white relative overflow-hidden">
+              <svg class="absolute right-3 -bottom-2 w-24 h-20 text-white/20 pointer-events-none group-hover:scale-105 transition" viewBox="0 0 90 70" fill="none">
+                <rect x="25" y="5" width="50" height="58" rx="5" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.5" />
+                <rect x="10" y="14" width="50" height="58" rx="5" fill="currentColor" opacity="0.65" stroke="currentColor" stroke-width="1.5" />
               </svg>
+
+              <div class="flex items-center justify-between relative z-10">
+                <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shadow-sm">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white text-emerald-700 px-2.5 py-1 rounded-full shadow-2xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Operational</span>
+                </span>
+              </div>
+
+              <h3 class="text-xl lg:text-2xl font-display font-black tracking-tight mt-3.5 relative z-10">
+                SOP Making
+              </h3>
             </div>
 
-            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white/95 px-3 py-1 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Live</span>
-              <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-gradient-to-b from-white to-orange-50/40 gap-4">
+              <div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Create and standardize visual Standard Operating Procedures, workstation tool lists, and safety PPE guidelines.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  <span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200 text-[10.5px] font-semibold">Visual SOP</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10.5px] font-semibold">PPE Matrix</span>
+                  <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10.5px] font-semibold">Shop Floor Ready</span>
+                </div>
+              </div>
+
+              <a href="./sop/" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-sm shadow-md shadow-orange-500/20 transition-all group-hover:gap-3">
+                <span>Open SOP System</span>
+                <span>&rarr;</span>
+              </a>
             </div>
           </div>
 
-          <!-- Center Title Area -->
-          <div class="my-auto py-2 relative z-10">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700/90">Line Capacity &amp; KPI Telemetry</span>
-            <h3 class="text-xl sm:text-2xl lg:text-[26px] font-display font-black text-slate-900 group-hover:text-emerald-700 transition-colors tracking-tight leading-tight mt-0.5">
-              Process Dashboard
-            </h3>
-          </div>
+        </div>
+      </section>
 
-          <!-- Action Button -->
-          <div class="z-10 relative pt-1">
-            <a href="./dashboard/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm lg:text-base shadow-lg shadow-emerald-600/25 transition-all group-hover:gap-3 cursor-pointer">
-              <span>Open Dashboard</span>
-              <span>&rarr;</span>
-            </a>
+      <!-- SECTION 3: 4 SPECIALIZED TRACKERS & DASHBOARDS -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-gradient-to-b from-purple-600 via-rose-500 to-amber-500"></span>
+            <h2 class="text-xs sm:text-sm font-display font-extrabold uppercase tracking-wider text-slate-700">
+              Specialized Analytics &amp; Trackers
+            </h2>
           </div>
+          <span class="text-[11px] font-mono text-slate-500 hidden sm:inline">BOM Audits &amp; Market Intelligence</span>
         </div>
 
-        <!-- CARD 3: SOP Making (Vibrant Orange -> Warm Amber) -->
-        <div class="hub-card rounded-2xl p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5]/85 to-[#FEF3C7] border-2 border-orange-300/80 hover:border-orange-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
 
-          <!-- Watermark Document Sheets -->
-          <svg class="absolute right-4 bottom-16 w-32 lg:w-36 h-24 pointer-events-none opacity-65 group-hover:scale-105 group-hover:opacity-90 transition duration-300" viewBox="0 0 90 70" fill="none">
-            <rect x="25" y="5" width="52" height="60" rx="5" fill="#FDBA74" opacity="0.55" stroke="#F97316" stroke-width="1.5" />
-            <line x1="33" y1="18" x2="65" y2="18" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" />
-            <line x1="33" y1="27" x2="60" y2="27" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" />
-            <rect x="10" y="14" width="52" height="60" rx="5" fill="#FED7AA" opacity="0.7" stroke="#EA580C" stroke-width="1.5" />
-            <line x1="18" y1="27" x2="50" y2="27" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" />
-            <line x1="18" y1="36" x2="45" y2="36" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-
-          <!-- Top Row -->
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
+          <!-- SUB-CARD 1: BOM Observation Report (Violet-Fuchsia) -->
+          <div class="hub-card rounded-2xl bg-white border border-purple-200/90 hover:border-purple-500 p-4 flex flex-col justify-between relative overflow-hidden group shadow-sm">
+            <div class="absolute top-0 left-0 bottom-0 w-1.5 bg-gradient-to-b from-violet-600 to-fuchsia-600"></div>
+            <div class="pl-2 flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Live</span>
+              </span>
             </div>
 
-            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white/95 px-3 py-1 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Operational</span>
-              <span class="text-slate-400 font-normal ml-0.5">&gt;</span>
+            <div class="pl-2 my-3">
+              <span class="text-[10px] font-mono font-bold uppercase text-purple-600">Google Sheets Sync</span>
+              <h4 class="text-sm sm:text-base font-display font-bold text-slate-900 group-hover:text-purple-700 transition-colors mt-0.5 leading-snug" title="BOM Observation Report">
+                BOM Observation Report
+              </h4>
+            </div>
+
+            <div class="pl-2">
+              <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 text-purple-700 hover:text-white font-bold text-xs border border-purple-200 hover:border-transparent transition-all">
+                <span>Open System</span>
+                <span>&rarr;</span>
+              </a>
             </div>
           </div>
 
-          <!-- Center Title Area -->
-          <div class="my-auto py-2 relative z-10">
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-orange-700/90">Standard Operating Procedures</span>
-            <h3 class="text-xl sm:text-2xl lg:text-[26px] font-display font-black text-slate-900 group-hover:text-orange-700 transition-colors tracking-tight leading-tight mt-0.5">
-              SOP Making
-            </h3>
+          <!-- SUB-CARD 2: Critical Item Analysis Dashboard (Sky-Cyan) -->
+          <div class="hub-card rounded-2xl bg-white border border-sky-200/90 hover:border-sky-500 p-4 flex flex-col justify-between relative overflow-hidden group shadow-sm">
+            <div class="absolute top-0 left-0 bottom-0 w-1.5 bg-gradient-to-b from-sky-500 to-cyan-600"></div>
+            <div class="pl-2 flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Operational</span>
+              </span>
+            </div>
+
+            <div class="pl-2 my-3">
+              <span class="text-[10px] font-mono font-bold uppercase text-sky-600">Critical Components</span>
+              <h4 class="text-sm sm:text-base font-display font-bold text-slate-900 group-hover:text-sky-700 transition-colors mt-0.5 leading-snug" title="Critical Item Analysis Dashboard">
+                Critical Item Analysis Dashboard
+              </h4>
+            </div>
+
+            <div class="pl-2">
+              <a href="https://docs.google.com/spreadsheets/d/11IAHdcCgsJ_7JAWLdVRZBzATEXAkPb-aK546l71FHSg/edit?gid=1246335470#gid=1246335470" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-gradient-to-r hover:from-sky-500 hover:to-cyan-600 text-sky-700 hover:text-white font-bold text-xs border border-sky-200 hover:border-transparent transition-all">
+                <span>Open Analytics</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
           </div>
 
-          <!-- Action Button -->
-          <div class="z-10 relative pt-1">
-            <a href="./sop/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-sm lg:text-base shadow-lg shadow-orange-500/25 transition-all group-hover:gap-3 cursor-pointer">
-              <span>Open SOP System</span>
-              <span>&rarr;</span>
-            </a>
+          <!-- SUB-CARD 3: Microchannel Market Analysis Dashboard (Rose-Crimson) -->
+          <div class="hub-card rounded-2xl bg-white border border-rose-200/90 hover:border-rose-500 p-4 flex flex-col justify-between relative overflow-hidden group shadow-sm">
+            <div class="absolute top-0 left-0 bottom-0 w-1.5 bg-gradient-to-b from-rose-500 to-[#D91E2A]"></div>
+            <div class="pl-2 flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-[#D91E2A] flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Operational</span>
+              </span>
+            </div>
+
+            <div class="pl-2 my-3">
+              <span class="text-[10px] font-mono font-bold uppercase text-rose-600">Market Field Data</span>
+              <h4 class="text-sm sm:text-base font-display font-bold text-slate-900 group-hover:text-rose-700 transition-colors mt-0.5 leading-snug" title="Microchannel Market Analysis Dashboard">
+                Microchannel Market Analysis Dashboard
+              </h4>
+            </div>
+
+            <div class="pl-2">
+              <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-gradient-to-r hover:from-rose-500 hover:to-[#D91E2A] text-rose-700 hover:text-white font-bold text-xs border border-rose-200 hover:border-transparent transition-all">
+                <span>Open System</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
           </div>
+
+          <!-- SUB-CARD 4: BOM Observation Report (Amber-Gold) -->
+          <div class="hub-card rounded-2xl bg-white border border-amber-200/90 hover:border-amber-500 p-4 flex flex-col justify-between relative overflow-hidden group shadow-sm">
+            <div class="absolute top-0 left-0 bottom-0 w-1.5 bg-gradient-to-b from-amber-500 to-orange-500"></div>
+            <div class="pl-2 flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Active</span>
+              </span>
+            </div>
+
+            <div class="pl-2 my-3">
+              <span class="text-[10px] font-mono font-bold uppercase text-amber-600">Automation Tracker</span>
+              <h4 class="text-sm sm:text-base font-display font-bold text-slate-900 group-hover:text-amber-700 transition-colors mt-0.5 leading-snug" title="BOM Observation Report">
+                BOM Observation Report
+              </h4>
+            </div>
+
+            <div class="pl-2">
+              <a href="https://mdrafiulanam1994.github.io/BOM-Automation-Dashboard/" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-gradient-to-r hover:from-amber-500 hover:to-orange-500 text-amber-800 hover:text-white font-bold text-xs border border-amber-200 hover:border-transparent transition-all">
+                <span>Open System</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+          </div>
+
         </div>
+      </section>
 
-      </div>
-
-      <!-- ROW 2: 4 SPECIALIZED ANALYTICS CARDS -->
-      <div class="flex-1 min-h-[145px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-
-        <!-- SUB-CARD 1: BOM Observation Report (Royal Violet -> Fuchsia) -->
-        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#F5F3FF] via-[#EDE9FE]/80 to-[#FAE8FF] border-2 border-purple-300/80 hover:border-purple-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600"></div>
-
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-sm shadow-purple-500/30 group-hover:scale-105 transition-transform">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-              </svg>
-            </div>
-            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Live</span>
-              <span class="text-slate-400 font-normal">&gt;</span>
-            </div>
-          </div>
-
-          <div class="my-auto py-1.5 relative z-10">
-            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug" title="BOM Observation Report">
-              BOM Observation Report
-            </h4>
-          </div>
-
-          <div class="pt-1 relative z-10">
-            <a href="https://docs.google.com/spreadsheets/d/1HzLGHBNKV3X0s07GGHyJrN5znfdVVRXKxCS00b_6020/edit?gid=17724684#gid=17724684" target="_blank" rel="noopener noreferrer"
-               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 text-purple-700 hover:text-white font-bold text-xs border border-purple-200 hover:border-transparent shadow-2xs transition-all cursor-pointer">
-              <span>Open System</span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- SUB-CARD 2: Critical Item Analysis Dashboard (Sky -> Cyan) -->
-        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#F0F9FF] via-[#E0F2FE]/85 to-[#CFFAFE] border-2 border-sky-300/80 hover:border-sky-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-500 to-cyan-600"></div>
-
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm shadow-sky-500/30 group-hover:scale-105 transition-transform">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-              </svg>
-            </div>
-            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Operational</span>
-              <span class="text-slate-400 font-normal">&gt;</span>
-            </div>
-          </div>
-
-          <div class="my-auto py-1.5 relative z-10">
-            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-sky-800 transition-colors line-clamp-2 leading-snug" title="Critical Item Analysis Dashboard">
-              Critical Item Analysis Dashboard
-            </h4>
-          </div>
-
-          <div class="pt-1 relative z-10">
-            <a href="https://docs.google.com/spreadsheets/d/11IAHdcCgsJ_7JAWLdVRZBzATEXAkPb-aK546l71FHSg/edit?gid=1246335470#gid=1246335470" target="_blank" rel="noopener noreferrer"
-               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-sky-500 hover:to-cyan-600 text-sky-700 hover:text-white font-bold text-xs border border-sky-200 hover:border-transparent shadow-2xs transition-all cursor-pointer">
-              <span>Open Analytics</span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- SUB-CARD 3: Microchannel Market Analysis Dashboard (Rose -> Crimson) -->
-        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#FFF1F2] via-[#FFE4E6]/85 to-[#FCE7F3] border-2 border-rose-300/80 hover:border-rose-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 to-[#D91E2A]"></div>
-
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-[#D91E2A] flex items-center justify-center text-white shadow-sm shadow-rose-500/30 group-hover:scale-105 transition-transform">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              </svg>
-            </div>
-            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Operational</span>
-              <span class="text-slate-400 font-normal">&gt;</span>
-            </div>
-          </div>
-
-          <div class="my-auto py-1.5 relative z-10">
-            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-rose-700 transition-colors line-clamp-2 leading-snug" title="Microchannel Market Analysis Dashboard">
-              Microchannel Market Analysis Dashboard
-            </h4>
-          </div>
-
-          <div class="pt-1 relative z-10">
-            <a href="https://sajjadulmech.github.io/Walton-Microchannel-Dashboard/Microchannel%20Market%20Failure.html" target="_blank" rel="noopener noreferrer"
-               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-rose-500 hover:to-[#D91E2A] text-rose-700 hover:text-white font-bold text-xs border border-rose-200 hover:border-transparent shadow-2xs transition-all cursor-pointer">
-              <span>Open System</span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- SUB-CARD 4: BOM Observation Report (Gold -> Amber) -->
-        <div class="hub-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group h-full bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/80 to-[#FDE68A]/70 border-2 border-amber-300/85 hover:border-amber-500 shadow-sm">
-          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 to-yellow-600"></div>
-
-          <div class="flex items-center justify-between relative z-10">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white shadow-sm shadow-amber-500/30 group-hover:scale-105 transition-transform">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-              </svg>
-            </div>
-            <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-white/95 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Active</span>
-              <span class="text-slate-400 font-normal">&gt;</span>
-            </div>
-          </div>
-
-          <div class="my-auto py-1.5 relative z-10">
-            <h4 class="text-sm lg:text-base font-display font-bold text-slate-900 group-hover:text-amber-800 transition-colors line-clamp-2 leading-snug" title="BOM Observation Report">
-              BOM Observation Report
-            </h4>
-          </div>
-
-          <div class="pt-1 relative z-10">
-            <a href="https://mdrafiulanam1994.github.io/BOM-Automation-Dashboard/" target="_blank" rel="noopener noreferrer"
-               class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-amber-500 hover:to-orange-500 text-amber-800 hover:text-white font-bold text-xs border border-amber-300 hover:border-transparent shadow-2xs transition-all cursor-pointer">
-              <span>Open System</span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- 3. SYSTEM STATUS BAR -->
-      <div class="bg-white/95 backdrop-blur-sm border border-slate-200/95 rounded-xl px-3.5 py-2.5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-2.5 flex-shrink-0">
+      <!-- SECTION 4: SYSTEM STATUS BAR -->
+      <section class="bg-white/95 backdrop-blur-sm border border-slate-200/95 rounded-2xl px-4 py-3 shadow-xs flex flex-col lg:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <div class="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs">
             ✔
@@ -646,40 +703,40 @@
           <span class="text-xs font-display font-extrabold text-slate-800">System Status</span>
         </div>
 
-        <div class="flex items-center gap-3 sm:gap-5 flex-wrap text-[11px] font-medium text-slate-600 justify-center">
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50/70 border border-emerald-200/60">
+        <div class="flex items-center gap-2.5 sm:gap-4 flex-wrap text-[11px] font-medium text-slate-600 justify-center">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50/80 border border-emerald-200/70">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>Production <strong class="text-emerald-700 font-semibold font-mono">Connected</strong></span>
           </div>
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-50/70 border border-blue-200/60">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50/80 border border-blue-200/70">
             <span class="w-2 h-2 rounded-full bg-blue-500"></span>
             <span>TMS Bridge <strong class="text-blue-700 font-semibold font-mono">Synced</strong></span>
           </div>
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-50/70 border border-indigo-200/60">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50/80 border border-indigo-200/70">
             <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
             <span>Task &amp; Report <strong class="text-indigo-700 font-semibold font-mono">Updated</strong></span>
           </div>
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50/70 border border-orange-200/60">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50/80 border border-orange-200/70">
             <span class="w-2 h-2 rounded-full bg-orange-500"></span>
             <span>SOP Making <strong class="text-orange-700 font-semibold font-mono">Operational</strong></span>
           </div>
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-50/70 border border-purple-200/60">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50/80 border border-purple-200/70">
             <span class="w-2 h-2 rounded-full bg-purple-500"></span>
             <span>KPI Data <strong class="text-purple-700 font-semibold font-mono">Synced</strong></span>
           </div>
         </div>
 
-        <a href="./dashboard/" class="text-[11px] font-bold text-blue-700 hover:text-indigo-900 transition flex items-center gap-1">
+        <a href="./dashboard/" class="text-[11px] font-bold text-blue-700 hover:text-indigo-900 transition flex items-center gap-1 whitespace-nowrap">
           <span>All Systems Operational</span>
           <span>&rarr;</span>
         </a>
-      </div>
+      </section>
 
     </main>
 
     <!-- 4. FOOTER -->
-    <footer class="bg-white/95 border-t border-slate-200 py-1.5 px-4 sm:px-6 flex-shrink-0">
-      <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-slate-500 font-mono">
+    <footer class="bg-white/95 border-t border-slate-200 py-2.5 px-4 sm:px-6 flex-shrink-0">
+      <div class="max-w-[1640px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-slate-500 font-mono">
         <div class="flex items-center gap-2">
           <span class="font-bold text-slate-700">WALTON Hi-Tech Industries PLC</span>
           <span>&bull;</span>
@@ -846,14 +903,12 @@
         }
       }
 
-      // Initialize lock/unlock state immediately
       if (isSessionValid()) {
         showPortal();
       } else if (usernameInput) {
         usernameInput.focus();
       }
 
-      // Toggle password visibility
       if (togglePassBtn) {
         togglePassBtn.addEventListener('click', function () {
           const isPwd = passwordInput.type === 'password';
@@ -863,7 +918,6 @@
         });
       }
 
-      // Handle Login Submission
       if (loginForm) {
         loginForm.addEventListener('submit', async function (e) {
           e.preventDefault();
@@ -903,20 +957,33 @@
         lockBtn.addEventListener('click', lockPortal);
       }
 
-      // Live Plant Telemetry Clock (Bangladesh Standard Time)
       function updatePlantClock() {
-        const el = document.getElementById('live-plant-clock');
-        if (!el) return;
-        try {
-          el.textContent = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Asia/Dhaka',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: true
-          }).format(new Date()).toUpperCase();
-        } catch (e) {
-          el.textContent = new Date().toLocaleTimeString();
+        const clockEl = document.getElementById('live-plant-clock');
+        const dateEl = document.getElementById('live-plant-date');
+        const now = new Date();
+        if (clockEl) {
+          try {
+            clockEl.textContent = new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Asia/Dhaka',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: true
+            }).format(now).toUpperCase();
+          } catch (e) {
+            clockEl.textContent = now.toLocaleTimeString();
+          }
+        }
+        if (dateEl) {
+          try {
+            dateEl.textContent = new Intl.DateTimeFormat('en-US', {
+              timeZone: 'Asia/Dhaka',
+              weekday: 'long',
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            }).format(now);
+          } catch (e) {}
         }
       }
       updatePlantClock();
