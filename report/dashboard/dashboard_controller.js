@@ -7,7 +7,7 @@
 
 const DashboardController = {
   currentFilters: {
-    month: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.DEFAULT_MONTH) ? APP_CONFIG.DEFAULT_MONTH : "2026-10",
+    month: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.DEFAULT_MONTH) ? APP_CONFIG.DEFAULT_MONTH : "2026-11",
     engineer: "",
     category: "",
     status: "",
@@ -37,7 +37,7 @@ const DashboardController = {
     // Normalize month: "2026-10" -> "OCT-2026", "2026-09" -> "SEP-2026", "2026-08" -> "AUG-2026"
     let normMonth = (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth)
       ? MonthWorkbookManager.getActiveRunningMonth()
-      : "OCT-2026";
+      : "NOV-2026";
     if (monthFilter) {
       if (monthFilter.includes("-") && monthFilter.length === 7 && /^\d{4}-\d{2}$/.test(monthFilter)) {
         const [yr, mNum] = monthFilter.split("-");

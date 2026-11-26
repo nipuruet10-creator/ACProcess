@@ -22,7 +22,7 @@ class MonthWorkbookManager {
         const [yr, mNum] = def.split("-");
         const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
         const mIdx = parseInt(mNum, 10) - 1;
-        return `${monthNames[mIdx] || "OCT"}-${yr}`;
+        return `${monthNames[mIdx] || "NOV"}-${yr}`;
       }
       return def.toUpperCase();
     }
@@ -170,28 +170,33 @@ class MonthWorkbookManager {
       }
     });
 
-    // SEP-2026 initialized if missing
-    if (!this.workbooks["SEP-2026"] || !Array.isArray(this.workbooks["SEP-2026"])) {
-      this.workbooks["SEP-2026"] = [];
-    }
-    const currentSep = this.workbooks["SEP-2026"];
-    const currentSepIds = new Set(currentSep.map(t => t && t.task_id));
-    const defaultSep = this.getDefaultSep2026Tasks();
-    let defaultAdded = false;
-    defaultSep.forEach(dt => {
-      if (dt && dt.task_id && !currentSepIds.has(dt.task_id)) {
-        currentSep.push(JSON.parse(JSON.stringify(dt)));
-        defaultAdded = true;
+    // SEP-2026 initialized only if still within retention window
+    if (!this.isMonthExpired("SEP-2026")) {
+      if (!this.workbooks["SEP-2026"] || !Array.isArray(this.workbooks["SEP-2026"])) {
+        this.workbooks["SEP-2026"] = [];
       }
-    });
-    this.workbooks["SEP-2026"] = currentSep;
-    if (defaultAdded) {
-      this.save();
+      const currentSep = this.workbooks["SEP-2026"];
+      const currentSepIds = new Set(currentSep.map(t => t && t.task_id));
+      const defaultSep = this.getDefaultSep2026Tasks();
+      let defaultAdded = false;
+      defaultSep.forEach(dt => {
+        if (dt && dt.task_id && !currentSepIds.has(dt.task_id)) {
+          currentSep.push(JSON.parse(JSON.stringify(dt)));
+          defaultAdded = true;
+        }
+      });
+      this.workbooks["SEP-2026"] = currentSep;
+      if (defaultAdded) {
+        this.save();
+      }
     }
 
-    // OCT-2026 initialized if missing (clean and blank for new entries)
+    // OCT-2026 archive & NOV-2026 active month initialized if missing (clean and blank for new entries)
     if (!this.workbooks["OCT-2026"] || !Array.isArray(this.workbooks["OCT-2026"])) {
       this.workbooks["OCT-2026"] = [];
+    }
+    if (!this.workbooks["NOV-2026"] || !Array.isArray(this.workbooks["NOV-2026"])) {
+      this.workbooks["NOV-2026"] = [];
     }
 
     this.deduplicateAllWorkbooks();
@@ -534,10 +539,13 @@ class MonthWorkbookManager {
     if (archive && this.workbooks[archive] && !list.includes(archive)) {
       list.push(archive);
     }
+    if (this.workbooks["NOV-2026"] && !list.includes("NOV-2026")) {
+      list.push("NOV-2026");
+    }
     if (this.workbooks["OCT-2026"] && !list.includes("OCT-2026")) {
       list.push("OCT-2026");
     }
-    if (this.workbooks["SEP-2026"] && !list.includes("SEP-2026")) {
+    if (!this.isMonthExpired("SEP-2026") && this.workbooks["SEP-2026"] && !list.includes("SEP-2026")) {
       list.push("SEP-2026");
     }
     if (!this.isMonthExpired("AUG-2026") && this.workbooks["AUG-2026"] && !list.includes("AUG-2026")) {
@@ -549,7 +557,7 @@ class MonthWorkbookManager {
         list.push(norm);
       }
     });
-    return list.length > 0 ? list : ["OCT-2026", "SEP-2026"];
+    return list.length > 0 ? list : ["NOV-2026", "OCT-2026"];
   }
 
   createMonth(monthCode) {
@@ -710,7 +718,7 @@ class MonthWorkbookManager {
       }
     }
     // 2. Try running month
-    const running = (typeof this.getRunningMonth === 'function') ? this.getRunningMonth() : 'OCT-2026';
+    const running = (typeof this.getRunningMonth === 'function') ? this.getRunningMonth() : 'NOV-2026';
     let found = this.getTask(running, taskId);
     if (found) return found;
 

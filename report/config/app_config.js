@@ -22,11 +22,11 @@ const APP_CONFIG = {
   },
 
   // Current Active Operating Month (Every month on the 10th, previous month rolls to Archive)
-  DEFAULT_MONTH: "2026-10",
+  DEFAULT_MONTH: "2026-11",
   SUPPORTED_MONTHS: [
-    { id: "2026-08", label: "August 2026", status: "Closed", code: "AUG-2026" },
-    { id: "2026-09", label: "September 2026", status: "Archived", code: "SEP-2026" },
-    { id: "2026-10", label: "October 2026", status: "Active", code: "OCT-2026" }
+    { id: "2026-09", label: "September 2026", status: "Closed", code: "SEP-2026" },
+    { id: "2026-10", label: "October 2026", status: "Archived", code: "OCT-2026" },
+    { id: "2026-11", label: "November 2026", status: "Active", code: "NOV-2026" }
   ],
 
   // Gemini AI Settings

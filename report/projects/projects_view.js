@@ -7,7 +7,9 @@
  */
 
 const ProjectsView = {
-  selectedMonth: "OCT-2026",
+  selectedMonth: (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth)
+    ? MonthWorkbookManager.getActiveRunningMonth()
+    : "NOV-2026",
   activeFilter: "all", // 'all', 'ongoing', 'completed'
   STORAGE_KEY: "walton_strategic_projects_permanent_v1",
   DELETED_STORAGE_KEY: "walton_deleted_project_ids",
@@ -486,7 +488,7 @@ const ProjectsView = {
       }
 
       // 4. Remove from all candidate workbooks & Firebase monthly task nodes
-      const candidateMonths = ['OCT-2026', 'SEP-2026'];
+      const candidateMonths = ['NOV-2026', 'OCT-2026', 'SEP-2026'];
       if (this.selectedMonth && !candidateMonths.includes(this.selectedMonth)) {
         candidateMonths.push(this.selectedMonth);
       }
@@ -546,7 +548,7 @@ const ProjectsView = {
       // 6. Sync Month Engine
       if (typeof window !== 'undefined' && window.appState && window.appState.syncEngine) {
         try {
-          await window.appState.syncEngine.syncMonth(this.selectedMonth || 'OCT-2026');
+          await window.appState.syncEngine.syncMonth(this.selectedMonth || 'NOV-2026');
         } catch(e) {}
       }
 
@@ -1273,7 +1275,7 @@ const ProjectsView = {
         existing.status_details = statusDetails;
         existing.project_status_details = statusDetails;
         existing.deadline = deadline;
-        existing.month = this.selectedMonth || "OCT-2026";
+        existing.month = this.selectedMonth || "NOV-2026";
         existing.overview = overview;
         existing.description = overview;
         existing.task_details = details;
@@ -1323,7 +1325,7 @@ const ProjectsView = {
         status_details: statusDetails,
         project_status_details: statusDetails,
         deadline: deadline,
-        month: this.selectedMonth || "OCT-2026",
+        month: this.selectedMonth || "NOV-2026",
         overview: overview,
         description: overview,
         task_details: details,

@@ -132,16 +132,16 @@ const HELPERS = {
    * Both options are always visible and clickable so selecting Archive never hides Running Month
    */
   renderMonthSelectorUI(months, selectedMonth, onselectJsMethodName, onAddMonthJsMethodName = null) {
-    let runningMonth = "OCT-2026";
-    let archiveMonth = "SEP-2026";
+    let runningMonth = "NOV-2026";
+    let archiveMonth = "OCT-2026";
 
     if (typeof window !== 'undefined' && window.appState && window.appState.workbookMgr) {
       if (typeof window.appState.workbookMgr.getActiveRunningMonth === 'function') {
         runningMonth = window.appState.workbookMgr.getActiveRunningMonth();
         archiveMonth = window.appState.workbookMgr.getHistoricalArchiveMonth();
       } else {
-        runningMonth = window.appState.workbookMgr.activeMonth || "OCT-2026";
-        archiveMonth = "SEP-2026";
+        runningMonth = window.appState.workbookMgr.activeMonth || "NOV-2026";
+        archiveMonth = "OCT-2026";
       }
     } else if (typeof MonthWorkbookManager !== 'undefined') {
       const tempMgr = new MonthWorkbookManager();

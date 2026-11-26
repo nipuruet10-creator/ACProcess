@@ -13,7 +13,9 @@
 
 const CostSavingsView = {
   storageKey: "walton_engineer_cost_savings_v1",
-  selectedMonth: "OCT-2026",
+  selectedMonth: (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth)
+    ? MonthWorkbookManager.getActiveRunningMonth()
+    : "NOV-2026",
   selectedYear: 2026,
   activeFilterEngineer: "",
   editingEntryId: null,
@@ -136,7 +138,7 @@ const CostSavingsView = {
     // Check entries in _loadEngineerEntries()
     try {
       const all = this._loadEngineerEntries();
-      const monthKey = (this.selectedMonth || 'OCT-2026').toUpperCase().trim();
+      const monthKey = (this.selectedMonth || 'NOV-2026').toUpperCase().trim();
       const monthList = (all && all[monthKey]) ? all[monthKey] : [];
       let entry = monthList.find(e => String(e.task_id) === String(taskId) || String(e.id) === String(taskId));
       if (!entry && all) {
@@ -202,7 +204,7 @@ const CostSavingsView = {
 
       // Immediately save into engineer entries & Firebase!
       const all = this._loadEngineerEntries();
-      const monthKey = (this.selectedMonth || 'OCT-2026').toUpperCase().trim();
+      const monthKey = (this.selectedMonth || 'NOV-2026').toUpperCase().trim();
       if (all && all[monthKey]) {
         const entry = all[monthKey].find(e => String(e.task_id) === String(taskId) || String(e.id) === String(taskId));
         if (entry) {
@@ -292,7 +294,7 @@ const CostSavingsView = {
       } catch (e) {}
     }
     const all = this._loadEngineerEntries();
-    const monthKey = (this.selectedMonth || 'OCT-2026').toUpperCase().trim();
+    const monthKey = (this.selectedMonth || 'NOV-2026').toUpperCase().trim();
     if (all && all[monthKey]) {
       const entry = all[monthKey].find(e => String(e.task_id) === String(taskId) || String(e.id) === String(taskId));
       if (entry) {

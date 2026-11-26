@@ -110,7 +110,7 @@ const FirebaseSyncService = {
           // Bind active month listeners
           const activeMonth = (window.appState && window.appState.workbookMgr)
             ? window.appState.workbookMgr.activeMonth
-            : 'SEP-2026';
+            : 'NOV-2026';
           this.bindMonthListeners(activeMonth);
         } else {
           this.status = 'OFFLINE';
@@ -441,7 +441,7 @@ const FirebaseSyncService = {
 
         if (window.appState && window.appState.workbookMgr) {
           const wbMgr = window.appState.workbookMgr;
-          const activeMonth = wbMgr.activeMonth || 'SEP-2026';
+          const activeMonth = wbMgr.activeMonth || 'NOV-2026';
           const tasks = wbMgr.getTasksForMonth(activeMonth);
           const found = tasks.some(t => t.task_id === deletedId);
           if (found) {
@@ -703,7 +703,7 @@ const FirebaseSyncService = {
           }
           const activeM = (window.appState && window.appState.workbookMgr)
             ? window.appState.workbookMgr.activeMonth
-            : 'SEP-2026';
+            : 'NOV-2026';
           const curData = allTopWorks[activeM];
           if (curData && typeof FinalEditorView !== 'undefined' && FinalEditorView.updateInPlace) {
             FinalEditorView.updateInPlace(activeM, curData);
@@ -760,7 +760,7 @@ const FirebaseSyncService = {
         }
         const activeM = (window.appState && window.appState.workbookMgr)
           ? window.appState.workbookMgr.activeMonth
-          : 'SEP-2026';
+          : 'NOV-2026';
         const curData = val[activeM];
         if (curData && typeof FinalEditorView !== 'undefined' && FinalEditorView.updateInPlace) {
           FinalEditorView.updateInPlace(activeM, curData);

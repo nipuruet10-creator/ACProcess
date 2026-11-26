@@ -122,10 +122,10 @@ class PhotoManager {
     // 4. Resolve accurate active running month and previous archive month
     const activeM = ((window.appState && window.appState.workbookMgr) ? window.appState.workbookMgr.activeMonth : null)
       || (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : null)
-      || 'OCT-2026';
+      || 'NOV-2026';
     const archiveM = (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getHistoricalArchiveMonth)
       ? MonthWorkbookManager.getHistoricalArchiveMonth()
-      : 'SEP-2026';
+      : 'OCT-2026';
 
     // 5. Fetch photos from Hostinger permanent server storage across active & archive months
     try {
@@ -151,7 +151,7 @@ class PhotoManager {
       this._serverPollTimer = setInterval(() => {
         pollCount++;
         const curM = ((window.appState && window.appState.workbookMgr) ? window.appState.workbookMgr.activeMonth : null)
-          || (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : 'OCT-2026');
+          || (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : 'NOV-2026');
         this.fetchPhotosFromServer(curM).catch(() => {});
         // Every 3rd cycle (~75s), also reconcile any offline or trapped local photos
         if (pollCount % 3 === 0) {
@@ -196,11 +196,11 @@ class PhotoManager {
     } catch(e) {}
 
     const runningMonth = ((window.appState && window.appState.workbookMgr) ? window.appState.workbookMgr.activeMonth : null)
-      || (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : 'OCT-2026');
+      || (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : 'NOV-2026');
     const archiveMonth = (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getHistoricalArchiveMonth)
       ? MonthWorkbookManager.getHistoricalArchiveMonth()
-      : 'SEP-2026';
-    const candidateMonths = Array.from(new Set([runningMonth, archiveMonth, 'OCT-2026', 'SEP-2026']));
+      : 'OCT-2026';
+    const candidateMonths = Array.from(new Set([runningMonth, archiveMonth, 'NOV-2026', 'OCT-2026']));
 
     const isBase64Img = (str) => typeof str === 'string' && (str.startsWith('data:image/') || (str.length > 500 && !str.startsWith('http://') && !str.startsWith('https://') && !str.startsWith('uploads/')));
 
@@ -219,6 +219,8 @@ class PhotoManager {
                 m = parts[0];
                 tId = parts.slice(1).join('_');
               }
+            } else if (String(tId).startsWith('NOV-')) {
+              m = 'NOV-2026';
             } else if (String(tId).startsWith('OCT-')) {
               m = 'OCT-2026';
             } else if (String(tId).startsWith('SEP-')) {
@@ -273,6 +275,8 @@ class PhotoManager {
             m = parts[0];
             tId = parts.slice(1).join('_');
           }
+        } else if (String(tId).startsWith('NOV-')) {
+          m = 'NOV-2026';
         } else if (String(tId).startsWith('OCT-')) {
           m = 'OCT-2026';
         } else if (String(tId).startsWith('SEP-')) {
@@ -585,7 +589,7 @@ class PhotoManager {
     if (!m && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.selectedMonth) {
       m = MonthlyInputView.selectedMonth;
     }
-    if (!m) m = 'OCT-2026';
+    if (!m) m = 'NOV-2026';
 
     if (typeof onProgress === 'function') onProgress(15, 'Sending to Hostinger...');
 

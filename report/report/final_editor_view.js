@@ -7,7 +7,9 @@
  */
 
 const FinalEditorView = {
-  selectedMonth: "SEP-2026",
+  selectedMonth: (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth)
+    ? MonthWorkbookManager.getActiveRunningMonth()
+    : "NOV-2026",
 
   renderContainer() {
     let container = document.getElementById('final-editor-modal-container');

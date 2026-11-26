@@ -103,9 +103,9 @@ const App = {
       get dashboardView() { return typeof DashboardController !== 'undefined' ? DashboardController : null; }
     };
 
-    // Initialize & Synchronize Photo Manager with accurate running active month (e.g. OCT-2026)
+    // Initialize & Synchronize Photo Manager with accurate running active month (e.g. NOV-2026)
     if (typeof photoManager !== 'undefined' && photoManager.init) {
-      const activeRunningMonth = (workbookMgr && workbookMgr.activeMonth) ? workbookMgr.activeMonth : (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : 'OCT-2026');
+      const activeRunningMonth = (workbookMgr && workbookMgr.activeMonth) ? workbookMgr.activeMonth : (typeof MonthWorkbookManager !== 'undefined' ? MonthWorkbookManager.getActiveRunningMonth() : 'NOV-2026');
       photoManager.init(activeRunningMonth).catch(err => console.warn("PhotoManager init notice:", err));
     }
 
@@ -162,13 +162,13 @@ const App = {
 
     // Hydrate server editorial overrides on startup across devices
     if (window.appState && window.appState.syncEngine && typeof window.appState.syncEngine.fetchServerOverrides === 'function') {
-      const initM = window.appState.workbookMgr ? window.appState.workbookMgr.activeMonth : ((typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth) ? MonthWorkbookManager.getActiveRunningMonth() : 'OCT-2026');
+      const initM = window.appState.workbookMgr ? window.appState.workbookMgr.activeMonth : ((typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth) ? MonthWorkbookManager.getActiveRunningMonth() : 'NOV-2026');
       window.appState.syncEngine.fetchServerOverrides(initM).catch(() => {});
     }
 
     // Hydrate Top 5 Works (Completed & Ongoing) on startup across devices
     if (typeof TopWorksManager !== 'undefined' && TopWorksManager.fetchFromServer) {
-      const initM = (window.appState && window.appState.workbookMgr) ? window.appState.workbookMgr.activeMonth : ((typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth) ? MonthWorkbookManager.getActiveRunningMonth() : 'OCT-2026');
+      const initM = (window.appState && window.appState.workbookMgr) ? window.appState.workbookMgr.activeMonth : ((typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth) ? MonthWorkbookManager.getActiveRunningMonth() : 'NOV-2026');
       TopWorksManager.fetchFromServer(initM).catch(() => {});
     }
 

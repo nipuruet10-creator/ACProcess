@@ -42,7 +42,7 @@ class SyncEngine {
     this.saveManualOverrides();
 
     // Sync overrides to Hostinger Server Storage
-    const m = month || (this.workbookMgr ? this.workbookMgr.activeMonth : 'SEP-2026');
+    const m = month || (this.workbookMgr ? this.workbookMgr.activeMonth : 'NOV-2026');
     try {
       fetch('api/sync_overrides.php', {
         method: 'POST',
@@ -60,7 +60,7 @@ class SyncEngine {
     return this.setManualOverride(taskId, overrides, month);
   }
 
-  async fetchServerOverrides(month = 'SEP-2026') {
+  async fetchServerOverrides(month = 'NOV-2026') {
     try {
       const resp = await fetch(`api/sync_overrides.php?month=${encodeURIComponent(month)}`, { cache: 'no-store' });
       if (resp.ok) {
@@ -99,7 +99,7 @@ class SyncEngine {
    * @param {Boolean} forceAiRegenerate - If true, re-calls AI even if source hash matches
    * @returns {Object} Sync Report Metrics
    */
-  async syncMonth(month = "SEP-2026", forceAiRegenerate = false) {
+  async syncMonth(month = "NOV-2026", forceAiRegenerate = false) {
     const normalizedMonth = this.workbookMgr ? this.workbookMgr.normalizeMonth(month) : month.toUpperCase();
     const startTime = Date.now();
 
