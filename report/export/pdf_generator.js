@@ -96,7 +96,7 @@ const PDFReportGenerator = {
 
         // Suppress interactive editor toolbars, upload buttons and drag hints in captured PDF
         try {
-          const toRemove = stage.querySelectorAll('button, input[type="file"], .opacity-0, .pointer-events-none, .group-hover\\:opacity-100');
+          const toRemove = stage.querySelectorAll('button, input[type="file"], .opacity-0, .pdf-strip, .pointer-events-none, .group-hover\\:opacity-100');
           toRemove.forEach(el => el.parentNode && el.parentNode.removeChild(el));
         } catch (_) {}
 

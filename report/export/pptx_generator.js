@@ -405,6 +405,7 @@ class PPTXGenerator {
 
     const activeTemplate = template || reportData.template || "walton_executive_crimson";
     const isBlue = (activeTemplate === "industrial_innovation_blue" || activeTemplate === "walton_blue_dual");
+    this._lastCostSavingCount = costSavingIds.length;
     // Sequence after regular tasks: Workshop(1) > BOM(2) > Completed Project(3) > Cost Saving(s) > Top 5 Works (Closing removed)
     const totalSlideCount = taskSlides.length + 3 + 3 + costSavingIds.length + 1;
 
@@ -1522,6 +1523,20 @@ class PPTXGenerator {
   }
 
   /**
+   * Helper: Derive Fiscal Year label (Jul–Jun cycle, e.g. OCT-2026 -> FY 26-27)
+   */
+  _getFiscalYearLabel(monthName = "") {
+    const mUpper = String(monthName || "").toUpperCase();
+    const yrMatch = mUpper.match(/(20\d{2})/);
+    const yr = yrMatch ? parseInt(yrMatch[1], 10) : 2026;
+    const secondHalfMonths = ["JUL", "AUG", "SEP", "OCT", "NOV", "DEC", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+    const isJulToDec = secondHalfMonths.some(m => mUpper.includes(m));
+    const startYr = isJulToDec ? yr : yr - 1;
+    const endYr = startYr + 1;
+    return `FY ${String(startYr).slice(-2)}-${String(endYr).slice(-2)}`;
+  }
+
+  /**
    * Helper: Calculate dynamic page numbers for Photo 3 Table of Contents
    */
   _calculateCategoryPageRanges(taskSlides = [], totalSlideCount = 15) {
@@ -1532,11 +1547,11 @@ class PPTXGenerator {
       taskSlides.forEach(task => {
         const cat = (task.category || '').toLowerCase();
         let key = 'process';
-        if (cat.includes('material') || cat.includes('chemical')) key = 'material';
+        if (task.is_project === true || cat.includes('project')) key = 'project';
+        else if (cat.includes('material') || cat.includes('chemical')) key = 'material';
         else if (cat.includes('cost') || cat.includes('saving')) key = 'cost';
-        else if (cat.includes('tool') || cat.includes('part') || cat.includes('die')) key = 'tools';
+        else if (cat.includes('tool') || cat.includes('part') || cat.includes('die') || cat.includes('fixture')) key = 'tools';
         else if (cat.includes('bom')) key = 'bom';
-        else if (task.is_project === true) key = 'project';
         else key = 'process';
 
         if (!catPageMap[key]) {
@@ -1556,7 +1571,7 @@ class PPTXGenerator {
       return s === e ? `Page No. ${s}` : `Page No. ${s}–${e}`;
     };
 
-    const finalPageStr = String(totalSlideCount).padStart(2, '0');
+    const formatPage = (p) => `Page No. ${String(p).padStart(2, '0')}`;
 
     const activeSections = [];
     activeSections.push({
@@ -1566,12 +1581,12 @@ class PPTXGenerator {
     });
 
     const potentialCategories = [
-      { key: 'process', title: "Major Developments", sub: "(Process & Others)" },
+      { key: 'process', title: "Major Developments", sub: "(Process)" },
       { key: 'material', title: "Major Developments", sub: "(Materials & Chemical Development)" },
       { key: 'cost', title: "Major Developments", sub: "(Cost Savings)" },
       { key: 'tools', title: "Major Developments", sub: "(Tools+Parts)" },
       { key: 'bom', title: "BOM Verification", sub: "Material & Process Confirmations" },
-      { key: 'project', title: "Ongoing Project & Completed Works", sub: "Shop-Floor Line Automation" }
+      { key: 'project', title: "Ongoing and Completed Projects", sub: "Shop-Floor Line Automation" }
     ];
 
     potentialCategories.forEach(catDef => {
@@ -1585,35 +1600,34 @@ class PPTXGenerator {
       }
     });
 
-    // Sequence after regular tasks: Workshop > BOM > Completed Project > Cost Saving > Top 5 Works
+    // Trailing slides start at currentSlide (exact match with generate() order):
+    // Workshop > BOM Findings > Completed Projects > Cost Saving(s) > Top 5 Ongoing & Completed Projects
+    const csCount = Math.max(1, this._lastCostSavingCount || 1);
+    const workshopPage = currentSlide;
+    const bomPage = workshopPage + 1;
+    const completedPage = bomPage + 1;
+    const costStart = completedPage + 1;
+    const costEnd = costStart + csCount - 1;
+    const top5Page = costEnd + 1;
+
     activeSections.push({
-      title: "Process Workshop",
-      sub: "In-House Fabrication & Value Impact",
-      page: `Page No. ${String(totalSlideCount - 5).padStart(2, '0')}`
+      title: "BOM & Workshop Dashboard",
+      sub: "In-House Fabrication, Audit & Value Impact",
+      page: `Page No. ${String(workshopPage).padStart(2, '0')}–${String(completedPage).padStart(2, '0')}`
     });
 
     activeSections.push({
-      title: "BOM Findings Executive Nexus",
-      sub: "Variance Analysis & Audit Intelligence",
-      page: `Page No. ${String(totalSlideCount - 4).padStart(2, '0')}`
-    });
-
-    activeSections.push({
-      title: "Completed Projects Showcase",
-      sub: "Die Development & Line Optimization",
-      page: `Page No. ${String(totalSlideCount - 3).padStart(2, '0')}`
-    });
-
-    activeSections.push({
-      title: "Cost Saving Initiatives",
+      title: "Cost Saving Project",
       sub: "Annual & Monthly Kaizen Impact",
-      page: `Page No. ${String(totalSlideCount - 2).padStart(2, '0')}`
+      page: costStart === costEnd
+        ? formatPage(costStart)
+        : `Page No. ${String(costStart).padStart(2, '0')}–${String(costEnd).padStart(2, '0')}`
     });
 
     activeSections.push({
-      title: "Top 5 Works & Projects",
+      title: "Top 5 Ongoing and Completed Projects",
       sub: "Executive Summary & Milestones",
-      page: `Page No. ${String(totalSlideCount - 1).padStart(2, '0')}`
+      page: formatPage(Math.min(top5Page, totalSlideCount))
     });
 
     return activeSections.map((item, idx) => ({
@@ -1674,10 +1688,12 @@ class PPTXGenerator {
     const tasks = Array.isArray(tasksOrCount) ? tasksOrCount : [];
     const items = this._calculateCategoryPageRanges(tasks, totalSlideCount);
     const N = items.length;
+    const rows = Math.max(1, Math.ceil(N / 2));
 
     const startY = isBlue ? 1.48 : 1.18;
-    const cardH = (N <= 4) ? 1.35 : ((N <= 6) ? 1.25 : 1.16);
-    const rowGap = (N <= 4) ? 1.55 : ((N <= 6) ? 1.40 : 1.28);
+    const cardH = (rows <= 3) ? 1.35 : ((rows === 4) ? 1.16 : 0.96);
+    const rowGap = (rows <= 3) ? 1.55 : ((rows === 4) ? 1.28 : 1.07);
+    const numFontSize = (rows >= 5) ? 20 : 24;
     const pillFill = isBlue ? "F0F9FF" : "FEF2F2";
     const pillLine = isBlue ? "BAE6FD" : "FECACA";
     const pillColor = isBlue ? "0369A1" : "C5161D";
@@ -1716,8 +1732,8 @@ class PPTXGenerator {
 
       // Number badge
       slide.addText(item.num, {
-        x: colX + 0.18, y: rowY + 0.15, w: 0.75, h: cardH - 0.3,
-        fontFace: font, fontSize: 24, bold: true, color: primaryAccent, align: "center", valign: "middle"
+        x: colX + 0.18, y: rowY + 0.08, w: 0.75, h: cardH - 0.16,
+        fontFace: font, fontSize: numFontSize, bold: true, color: primaryAccent, align: "center", valign: "middle"
       });
 
       // Title & Subtitle
@@ -1726,7 +1742,7 @@ class PPTXGenerator {
         { text: `${item.title}\n`, options: { fontSize: 11.5, bold: true, color: "0F172A" } },
         { text: item.sub, options: { fontSize: 9, color: "64748B" } }
       ], {
-        x: colX + 1.0, y: rowY + 0.15, w: titleW, h: cardH - 0.3,
+        x: colX + 1.0, y: rowY + 0.08, w: titleW, h: cardH - 0.16,
         fontFace: font, valign: "middle"
       });
 
@@ -1895,7 +1911,8 @@ class PPTXGenerator {
       fontFace: font, align: "right", valign: "middle"
     });
 
-    // Bottom Card: Yearly Impact
+    // Bottom Card: Yearly Impact (Dynamic FY label matching active month)
+    const fyLabel = this._getFiscalYearLabel(monthName);
     slide.addShape(pptx.ShapeType.roundRect, {
       x: 6.55, y: topSectionY + 0.88, w: 5.8, h: 0.72,
       fill: { color: "F8FAFC" }, line: { color: "CBD5E1", width: 1 }, rectRadius: 0.06
@@ -1905,7 +1922,7 @@ class PPTXGenerator {
       fontFace: font, fontSize: 18, align: "center", valign: "middle"
     });
     slide.addText([
-      { text: "Yearly Impact (FY 25-26)\n", options: { fontSize: 8.5, bold: true, color: "64748B" } },
+      { text: `Yearly Impact (${fyLabel})\n`, options: { fontSize: 8.5, bold: true, color: "64748B" } },
       { text: `${yearlyImpact}`, options: { fontSize: 18, bold: true, color: charcoalDark } }
     ], {
       x: 7.3, y: topSectionY + 0.92, w: 4.85, h: 0.62,
@@ -1917,50 +1934,50 @@ class PPTXGenerator {
       {
         icon: "⚙",
         val: (data && data.kpis && data.kpis[0] ? data.kpis[0].val : "51"),
-        label: "Process Developed",
+        label: (data && data.kpis && data.kpis[0] && data.kpis[0].label) || "Process Developed",
         note: (yearlyImpact !== "0 TK" ? `Cost Saved: BDT ${yearlyImpact}/Year` : null)
       },
       {
         icon: "🔧",
         val: (data && data.kpis && data.kpis[1] ? data.kpis[1].val : "3"),
-        label: "Tools Developed",
+        label: (data && data.kpis && data.kpis[1] && data.kpis[1].label) || "Tools Developed",
         note: null
       },
       {
         icon: "■",
         val: (data && data.kpis && data.kpis[2] ? data.kpis[2].val : "6"),
-        label: "Parts Developed",
+        label: (data && data.kpis && data.kpis[2] && data.kpis[2].label) || "Parts Developed",
         note: null
       },
       {
         icon: "💰",
         val: (data && data.kpis && data.kpis[3] ? data.kpis[3].val : "1"),
-        label: "Cost Optimisation",
+        label: (data && data.kpis && data.kpis[3] && data.kpis[3].label) || "Cost Optimisation",
         note: (yearlyImpact !== "0 TK" ? `Cost Saved: BDT ${yearlyImpact}/Year` : null)
       },
       {
         icon: "👥",
         val: (data && data.kpis && data.kpis[4] ? data.kpis[4].val : "0"),
-        label: "Manpower Optimization",
+        label: (data && data.kpis && data.kpis[4] && data.kpis[4].label) || "Manpower Optimization",
         note: null
       },
       {
         icon: "📋",
         val: (data && data.kpis && data.kpis[5] ? data.kpis[5].val : "32"),
-        label: "BOM Verification",
+        label: (data && data.kpis && data.kpis[5] && data.kpis[5].label) || "BOM Verification",
         note: null
       },
       {
         icon: "✔",
         val: (data && data.kpis && data.kpis[6] ? data.kpis[6].val : "0"),
-        label: "Completed Projects",
+        label: (data && data.kpis && data.kpis[6] && data.kpis[6].label) || "Completed Projects",
         note: null
       },
       {
         icon: "🚀",
         val: (data && data.kpis && data.kpis[7] ? data.kpis[7].val : "1"),
-        label: "New Projects/ Ongoing",
-        note: "Cost Save Scope: Target FY 26-27"
+        label: (data && data.kpis && data.kpis[7] && data.kpis[7].label) || "New Projects/ Ongoing",
+        note: `Cost Save Scope: Target ${fyLabel}`
       }
     ];
 
@@ -2230,15 +2247,7 @@ class PPTXGenerator {
       fontFace: font, fontSize: 10.5, color: textMuted
     });
 
-    // Main Frame Box
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: 0.8, y: 2.15, w: 11.733, h: 4.7,
-      fill: { color: "F8FAFC" }, line: { color: "CBD5E1", width: 1.5 }, rectRadius: 0.1
-    });
-    slide.addText("16:9 Presentation Graphic Slide\n(Upload photo in Monthly Report to display full-bleed graphic)", {
-      x: 0.8, y: 4.0, w: 11.733, h: 1.0,
-      fontFace: font, fontSize: 12, bold: true, color: "94A3B8", align: "center"
-    });
+    // Pure blank white space below header so user can insert presentation graphic later
 
     // Footer
     this._addExecutiveRedFooter(slide, pptx, font, monthName, currentSlideNum, totalSlideCount);
@@ -3234,39 +3243,47 @@ class PPTXGenerator {
     const catLower = category.toLowerCase();
     const titleLower = (rawTitle || "").toLowerCase();
     const statusLower = (status || "").toLowerCase();
-    const isProj = Boolean(task.is_project === true);
+    const isProj = Boolean(task.is_project === true || catLower.includes('ongoing project') || catLower.includes('completed project'));
     const isCompletedProj = isProj && (statusLower.includes('complete') || catLower.includes('completed'));
     const isCostSaving = Boolean(task.is_cost_saving || catLower.includes('cost') || catLower.includes('saving') || titleLower.includes('cost saving'));
     if (isCostSaving) {
       slide.background = { color: "F0FDF4" };
     }
 
-    let badgeText = (task.category || "PROCESS DEVELOPMENT").toUpperCase();
+    let badgeText = (task.category || "MAJOR DEVELOPMENTS – PROCESS").toUpperCase();
     let badgeFill = redPrimary;
-    let badgeW = Math.min(3.8, Math.max(2.4, badgeText.length * 0.11 + 0.5));
+    let badgeTextColor = "FFFFFF";
+    let badgeFontSize = 8.5;
+    let badgeH = 0.32;
+    let badgeW = Math.min(4.2, Math.max(2.4, badgeText.length * 0.11 + 0.5));
     if (isCostSaving) {
       badgeText = "COST SAVING INITIATIVE";
       badgeFill = "059669";
       badgeW = 2.8;
     } else if (isProj) {
+      badgeH = 0.36;
+      badgeFontSize = 10.5;
       if (isCompletedProj) {
-        badgeText = "STRATEGIC PROJECT • COMPLETED";
+        badgeText = "Completed Project";
         badgeFill = "059669";
-        badgeW = 3.2;
+        badgeTextColor = "FFFFFF";
+        badgeW = 2.2;
       } else {
-        badgeText = "STRATEGIC PROJECT • ONGOING";
-        badgeFill = "0284C7";
-        badgeW = 3.0;
+        // Matches reference report: Amber/Orange "Ongoing Project" pill with dark black text
+        badgeText = "Ongoing Project";
+        badgeFill = "F59E0B";
+        badgeTextColor = "0F172A";
+        badgeW = 2.05;
       }
     }
 
     slide.addShape(pptx.ShapeType.roundRect, {
-      x: 0.8, y: 1.05, w: badgeW, h: 0.32,
-      fill: { color: badgeFill }, line: { color: badgeFill }, rectRadius: 0.04
+      x: 0.8, y: 1.05, w: badgeW, h: badgeH,
+      fill: { color: badgeFill }, line: { color: badgeFill }, rectRadius: 0.05
     });
     slide.addText(badgeText, {
-      x: 0.8, y: 1.05, w: badgeW, h: 0.32,
-      fontFace: font, fontSize: 8.5, bold: true, color: "FFFFFF", align: "center", valign: "middle"
+      x: 0.8, y: 1.05, w: badgeW, h: badgeH,
+      fontFace: font, fontSize: badgeFontSize, bold: true, color: badgeTextColor, align: "center", valign: "middle"
     });
 
     // Red Left Accent Bar for Title
@@ -3275,36 +3292,55 @@ class PPTXGenerator {
       fill: { color: isCostSaving ? "059669" : redPrimary }
     });
 
-    // Split-Color Title Text Box
-    slide.addText([
-      { text: `${titleLine1}\n`, options: { fontSize: 17, bold: true, color: charcoalDark } },
-      { text: titleLine2, options: { fontSize: 17, bold: true, color: redPrimary } }
-    ], {
-      x: 0.95, y: 1.45, w: 5.5, h: 0.9,
-      fontFace: font, lineSpacing: 22, valign: "top"
-    });
+    if (isProj) {
+      // Ongoing/Completed Project Title: Single crisp dark navy/charcoal color matching reference
+      slide.addText(rawTitle, {
+        x: 0.95, y: 1.45, w: 5.5, h: 0.9,
+        fontFace: font, fontSize: 16.5, bold: true, color: charcoalDark, lineSpacing: 21, valign: "top"
+      });
+    } else {
+      // Split-Color Title Text Box for Standard Task Slides
+      slide.addText([
+        { text: `${titleLine1}\n`, options: { fontSize: 17, bold: true, color: charcoalDark } },
+        { text: titleLine2, options: { fontSize: 17, bold: true, color: redPrimary } }
+      ], {
+        x: 0.95, y: 1.45, w: 5.5, h: 0.9,
+        fontFace: font, lineSpacing: 22, valign: "top"
+      });
+    }
 
-    // 2-Column Metadata Box (Status removed - Concern Engineer | Category)
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: 0.8, y: 2.45, w: 5.6, h: 0.58,
-      fill: { color: cardBgLight }, line: { color: borderLight }, rectRadius: 0.05
-    });
-    slide.addText([
-      { text: "CONCERN ENGINEER\n", options: { fontSize: 7.5, bold: true, color: textMuted } },
-      { text: engineer, options: { fontSize: 9.5, bold: true, color: charcoalDark } }
-    ], { x: 0.95, y: 2.48, w: 2.6, h: 0.52, fontFace: font, valign: "middle" });
-    slide.addShape(pptx.ShapeType.line, {
-      x: 3.6, y: 2.52, w: 0, h: 0.44,
-      line: { color: borderLight, width: 1 }
-    });
-    slide.addText([
-      { text: "CATEGORY\n", options: { fontSize: 7.5, bold: true, color: textMuted } },
-      { text: category, options: { fontSize: 9.5, bold: true, color: charcoalDark } }
-    ], { x: 3.75, y: 2.48, w: 2.6, h: 0.52, fontFace: font, valign: "middle" });
+    // Metadata Box: Single-line Concern Engineer for Projects, 2-Column for Standard Tasks
+    if (isProj) {
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x: 0.8, y: 2.45, w: 5.6, h: 0.48,
+        fill: { color: cardBgLight }, line: { color: borderLight }, rectRadius: 0.05
+      });
+      slide.addText([
+        { text: "CONCERN ENGINEER:  ", options: { fontSize: 9, bold: true, color: textMuted } },
+        { text: engineer, options: { fontSize: 10.5, bold: true, color: charcoalDark } }
+      ], { x: 0.95, y: 2.45, w: 5.3, h: 0.48, fontFace: font, valign: "middle" });
+    } else {
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x: 0.8, y: 2.45, w: 5.6, h: 0.58,
+        fill: { color: cardBgLight }, line: { color: borderLight }, rectRadius: 0.05
+      });
+      slide.addText([
+        { text: "CONCERN ENGINEER\n", options: { fontSize: 7.5, bold: true, color: textMuted } },
+        { text: engineer, options: { fontSize: 9.5, bold: true, color: charcoalDark } }
+      ], { x: 0.95, y: 2.48, w: 2.6, h: 0.52, fontFace: font, valign: "middle" });
+      slide.addShape(pptx.ShapeType.line, {
+        x: 3.6, y: 2.52, w: 0, h: 0.44,
+        line: { color: borderLight, width: 1 }
+      });
+      slide.addText([
+        { text: "CATEGORY\n", options: { fontSize: 7.5, bold: true, color: textMuted } },
+        { text: category, options: { fontSize: 9.5, bold: true, color: charcoalDark } }
+      ], { x: 3.75, y: 2.48, w: 2.6, h: 0.52, fontFace: font, valign: "middle" });
+    }
 
     // Cost Savings Highlight Box if applicable
-    let overviewY = 3.12;
-    let overviewH = 1.5;
+    let overviewY = isProj ? 3.02 : 3.12;
+    let overviewH = isProj ? 1.42 : 1.5;
     if (isCostSaving && (task.cost_saving_highlight || task.savings || task.investment)) {
       const savingVal = task.cost_saving_highlight || (task.savings ? `৳ ${task.savings}` : task.investment);
       slide.addShape(pptx.ShapeType.roundRect, {
@@ -3338,110 +3374,127 @@ class PPTXGenerator {
       fontFace: font, fontSize: 10, color: "334155", lineSpacing: 14, valign: "top"
     });
 
-    // Key Impact Card (Requirement 4: Font size increased to fill bottom gap)
+    // Key Impact Card
+    const impactCardY = isProj ? 4.52 : 4.70;
+    const impactCardH = isProj ? 2.18 : 1.98;
     slide.addShape(pptx.ShapeType.roundRect, {
-      x: 0.8, y: 4.70, w: 5.6, h: 1.98,
+      x: 0.8, y: impactCardY, w: 5.6, h: impactCardH,
       fill: { color: "FFFFFF" }, line: { color: borderLight }, rectRadius: 0.06
     });
     slide.addShape(pptx.ShapeType.ellipse, {
-      x: 0.95, y: 4.80, w: 0.28, h: 0.28,
+      x: 0.95, y: impactCardY + 0.10, w: 0.28, h: 0.28,
       fill: { color: isCostSaving ? "059669" : redPrimary }, line: { color: isCostSaving ? "059669" : redPrimary }
     });
-    slide.addText("🎯", { x: 0.95, y: 4.80, w: 0.28, h: 0.28, fontSize: 8, color: "FFFFFF", align: "center", valign: "middle" });
+    slide.addText("🎯", { x: 0.95, y: impactCardY + 0.10, w: 0.28, h: 0.28, fontSize: 8, color: "FFFFFF", align: "center", valign: "middle" });
     slide.addText("Key Impact", {
-      x: 1.3, y: 4.78, w: 5.0, h: 0.3,
+      x: 1.3, y: impactCardY + 0.08, w: 5.0, h: 0.3,
       fontFace: font, fontSize: 11.5, bold: true, color: charcoalDark, valign: "middle"
     });
 
-    // 4 Checkmark Bullets (Larger font, fills card nicely)
-    impacts.slice(0, 4).forEach((imp, idx) => {
-      const bY = 5.18 + idx * 0.36;
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.95, y: bY + 0.02, w: 0.22, h: 0.22,
-        fill: { color: isCostSaving ? "059669" : redPrimary }, line: { color: isCostSaving ? "059669" : redPrimary }, rectRadius: 0.03
+    if (isProj) {
+      // Ongoing/Completed Project: Up to 3 Impact Bullets + Deadline + Current Status (matching reference)
+      const projBullets = impacts.slice(0, 3);
+      projBullets.forEach((imp, idx) => {
+        const bY = impactCardY + 0.44 + idx * 0.34;
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x: 0.95, y: bY + 0.02, w: 0.22, h: 0.22,
+          fill: { color: redPrimary }, line: { color: redPrimary }, rectRadius: 0.03
+        });
+        slide.addText("✔", {
+          x: 0.95, y: bY + 0.02, w: 0.22, h: 0.22,
+          fontFace: font, fontSize: 8, bold: true, color: "FFFFFF", align: "center", valign: "middle"
+        });
+        slide.addText(imp.trim(), {
+          x: 1.25, y: bY - 0.02, w: 5.0, h: 0.30,
+          fontFace: font, fontSize: 10, bold: true, color: "1E293B", valign: "middle"
+        });
       });
-      slide.addText("✔", {
-        x: 0.95, y: bY + 0.02, w: 0.22, h: 0.22,
-        fontFace: font, fontSize: 8, bold: true, color: "FFFFFF", align: "center", valign: "middle"
-      });
-      slide.addText(imp.trim(), {
-        x: 1.25, y: bY - 0.02, w: 5.0, h: 0.32,
-        fontFace: font, fontSize: 10.5, bold: true, color: "1E293B", valign: "middle"
-      });
-    });
 
-    // 3. RIGHT COLUMN: MACHINE PHOTO (Single Hero Photo)
+      const projDeadline = (task.deadline && String(task.deadline).trim()) ? String(task.deadline).trim() : "Ongoing";
+      const projCurrentStatus = (task.status_details || task.project_status_details || task.current_status || task.project_status || status || "Ongoing").trim();
+      const metaStartY = impactCardY + 0.46 + projBullets.length * 0.34;
+
+      slide.addText([
+        { text: "Deadline:", options: { fontSize: 9.5, bold: true, underline: true, color: charcoalDark } },
+        { text: ` ${projDeadline}\n`, options: { fontSize: 9.5, bold: false, color: "1E293B" } },
+        { text: "Current Status:", options: { fontSize: 9.5, bold: true, underline: true, color: charcoalDark } },
+        { text: ` ${projCurrentStatus}`, options: { fontSize: 9.5, bold: false, color: "1E293B" } }
+      ], {
+        x: 0.95, y: metaStartY, w: 5.3, h: Math.max(0.45, (impactCardY + impactCardH) - metaStartY - 0.06),
+        fontFace: font, lineSpacing: 14, valign: "top"
+      });
+    } else {
+      // Standard Task: 4 Checkmark Bullets
+      impacts.slice(0, 4).forEach((imp, idx) => {
+        const bY = 5.18 + idx * 0.36;
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x: 0.95, y: bY + 0.02, w: 0.22, h: 0.22,
+          fill: { color: isCostSaving ? "059669" : redPrimary }, line: { color: isCostSaving ? "059669" : redPrimary }, rectRadius: 0.03
+        });
+        slide.addText("✔", {
+          x: 0.95, y: bY + 0.02, w: 0.22, h: 0.22,
+          fontFace: font, fontSize: 8, bold: true, color: "FFFFFF", align: "center", valign: "middle"
+        });
+        slide.addText(imp.trim(), {
+          x: 1.25, y: bY - 0.02, w: 5.0, h: 0.32,
+          fontFace: font, fontSize: 10.5, bold: true, color: "1E293B", valign: "middle"
+        });
+      });
+    }
+
+    // 3. RIGHT COLUMN: MACHINE PHOTO (Clean white background - NO dark #0F172A box or placeholder text)
     const photoBefore = task.photo_before || task.photo_1 || null;
     const photoAfter = task.photo_after || task.photo_2 || null;
     const photoSingle = task.photo || photoAfter || photoBefore || task.after_photo || task.before_photo || null;
     const hasDualPhoto = false;
 
     if (hasDualPhoto) {
-      // Left Frame: Before
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: 6.7, y: 1.05, w: 2.8, h: 5.62,
-        fill: { color: "0F172A" }, line: { color: borderLight }, rectRadius: 0.1
-      });
       if (photoBefore && typeof photoBefore === 'string' && photoBefore.startsWith('data:image/')) {
-        try { slide.addImage({ data: photoBefore, x: 6.7, y: 1.05, w: 2.8, h: 5.62 }); }
-        catch (e) { this._addEmptyPhotoFrame(slide, pptx, 6.7, 1.05, 2.8, 5.62); }
-      } else {
-        this._addEmptyPhotoFrame(slide, pptx, 6.7, 1.05, 2.8, 5.62);
+        try { slide.addImage({ data: photoBefore, x: 6.7, y: 1.50, w: 2.8, h: 5.15, sizing: { type: "contain", w: 2.8, h: 5.15 } }); }
+        catch (e) {}
       }
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 6.82, y: 1.15, w: 2.56, h: 0.32,
+        x: 6.7, y: 1.05, w: 2.6, h: 0.34,
         fill: { color: "D97706" }, line: { color: "D97706" }, rectRadius: 0.04
       });
       slide.addText("1. PRESENT CONDITION (BEFORE)", {
-        x: 6.82, y: 1.15, w: 2.56, h: 0.32,
+        x: 6.7, y: 1.05, w: 2.6, h: 0.34,
         fontFace: font, fontSize: 7, bold: true, color: "FFFFFF", align: "center", valign: "middle"
       });
 
-      // Right Frame: After
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: 9.7, y: 1.05, w: 2.8, h: 5.62,
-        fill: { color: "0F172A" }, line: { color: borderLight }, rectRadius: 0.1
-      });
       if (photoAfter && typeof photoAfter === 'string' && photoAfter.startsWith('data:image/')) {
-        try { slide.addImage({ data: photoAfter, x: 9.7, y: 1.05, w: 2.8, h: 5.62 }); }
-        catch (e) { this._addEmptyPhotoFrame(slide, pptx, 9.7, 1.05, 2.8, 5.62); }
-      } else {
-        this._addEmptyPhotoFrame(slide, pptx, 9.7, 1.05, 2.8, 5.62);
+        try { slide.addImage({ data: photoAfter, x: 9.7, y: 1.50, w: 2.8, h: 5.15, sizing: { type: "contain", w: 2.8, h: 5.15 } }); }
+        catch (e) {}
       }
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 9.82, y: 1.15, w: 2.56, h: 0.32,
+        x: 9.7, y: 1.05, w: 2.6, h: 0.34,
         fill: { color: redPrimary }, line: { color: redPrimary }, rectRadius: 0.04
       });
       slide.addText("2. PROPOSED PROJECT (AFTER)", {
-        x: 9.82, y: 1.15, w: 2.56, h: 0.32,
+        x: 9.7, y: 1.05, w: 2.6, h: 0.34,
         fontFace: font, fontSize: 7, bold: true, color: "FFFFFF", align: "center", valign: "middle"
       });
-
     } else {
+      // Top-Left Photo Header Pill cleanly above the white photo area (matching reference Pages 4-78)
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 6.7, y: 1.05, w: 5.8, h: 5.62,
-        fill: { color: "0F172A" }, line: { color: borderLight }, rectRadius: 0.1
-      });
-
-      if (photoSingle && typeof photoSingle === 'string' && photoSingle.startsWith('data:image/')) {
-        try {
-          slide.addImage({ data: photoSingle, x: 6.7, y: 1.05, w: 5.8, h: 5.62 });
-        } catch (e) {
-          this._addEmptyPhotoFrame(slide, pptx, 6.7, 1.05, 5.8, 5.62);
-        }
-      } else {
-        this._addEmptyPhotoFrame(slide, pptx, 6.7, 1.05, 5.8, 5.62);
-      }
-
-      // Top-Left Photo Header Badge (Requirement: "Photo te Process Development Photo tag diba sobar jonno. slide e jevabe dekassilo sevabe.")
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: 6.85, y: 1.18, w: 3.4, h: 0.38,
+        x: 6.7, y: 1.05, w: 3.45, h: 0.36,
         fill: { color: isCostSaving ? "059669" : redPrimary }, line: { color: isCostSaving ? "059669" : redPrimary }, rectRadius: 0.05
       });
       slide.addText("⚙ PROCESS DEVELOPMENT PHOTO", {
-        x: 6.87, y: 1.18, w: 3.36, h: 0.38,
+        x: 6.72, y: 1.05, w: 3.41, h: 0.36,
         fontFace: font, fontSize: 8.5, bold: true, color: "FFFFFF", align: "center", valign: "middle"
       });
+
+      // Photo area directly below pill: completely empty blank white when no photo; clean contained photo when present
+      if (photoSingle && typeof photoSingle === 'string' && photoSingle.startsWith('data:image/')) {
+        try {
+          slide.addImage({ data: photoSingle, x: 6.7, y: 1.48, w: 5.8, h: 5.18, sizing: { type: "contain", w: 5.8, h: 5.18 } });
+        } catch (e) {
+          this._addEmptyPhotoFrame(slide, pptx, 6.7, 1.48, 5.8, 5.18);
+        }
+      } else {
+        this._addEmptyPhotoFrame(slide, pptx, 6.7, 1.48, 5.8, 5.18);
+      }
     }
 
     // 4. BOTTOM FOOTER BAR
@@ -3697,40 +3750,25 @@ class PPTXGenerator {
         fontFace: font, fontSize: 7.5, bold: true, color: "FFFFFF", align: "center", valign: "middle"
       });
     } else {
+      // Top Right Photo Tag Badge cleanly above white photo space
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 7.2, y: 1.05, w: 5.3, h: 5.68,
-        fill: { color: "0F172A" }, line: { color: borderLight }, rectRadius: 0.1
+        x: 7.2, y: 1.05, w: 3.45, h: 0.36,
+        fill: { color: isCostSaving ? "059669" : bluePrimary }, line: { color: isCostSaving ? "059669" : bluePrimary }, rectRadius: 0.05
+      });
+      slide.addText("⚙ PROCESS DEVELOPMENT PHOTO", {
+        x: 7.22, y: 1.05, w: 3.41, h: 0.36,
+        fontFace: font, fontSize: 8.5, bold: true, color: "FFFFFF", align: "center", valign: "middle"
       });
 
       if (photoSingle && typeof photoSingle === 'string' && photoSingle.startsWith('data:image/')) {
         try {
-          slide.addImage({ data: photoSingle, x: 7.2, y: 1.05, w: 5.3, h: 5.68 });
+          slide.addImage({ data: photoSingle, x: 7.2, y: 1.48, w: 5.3, h: 5.25, sizing: { type: "contain", w: 5.3, h: 5.25 } });
         } catch (e) {
-          this._addEmptyPhotoFrame(slide, pptx, 7.2, 1.05, 5.3, 5.68);
+          this._addEmptyPhotoFrame(slide, pptx, 7.2, 1.48, 5.3, 5.25);
         }
       } else {
-        this._addEmptyPhotoFrame(slide, pptx, 7.2, 1.05, 5.3, 5.68);
+        this._addEmptyPhotoFrame(slide, pptx, 7.2, 1.48, 5.3, 5.25);
       }
-
-      // Top Right Photo Tag Badge
-      slide.addShape(pptx.ShapeType.roundRect, {
-        x: 7.35, y: 1.18, w: 3.4, h: 0.38,
-        fill: { color: isCostSaving ? "059669" : bluePrimary }, line: { color: isCostSaving ? "059669" : bluePrimary }, rectRadius: 0.05
-      });
-      slide.addText("⚙ PROCESS DEVELOPMENT PHOTO", {
-        x: 7.37, y: 1.18, w: 3.36, h: 0.38,
-        fontFace: font, fontSize: 8.5, bold: true, color: "FFFFFF", align: "center", valign: "middle"
-      });
-
-      // Bottom Overlaid Bar
-      slide.addShape(pptx.ShapeType.rect, {
-        x: 7.2, y: 6.18, w: 5.3, h: 0.55,
-        fill: { color: navyPrimary }
-      });
-      slide.addText("⚙ Stable Production    |    👥 Reliable Process    |    🍃 Sustainable Growth", {
-        x: 7.2, y: 6.18, w: 5.3, h: 0.55,
-        fontFace: font, fontSize: 8, bold: true, color: "FFFFFF", align: "center", valign: "middle"
-      });
     }
 
     // 4. FOOTER ROW (y: 6.95)
@@ -4367,14 +4405,7 @@ class PPTXGenerator {
   }
 
   _addEmptyPhotoFrame(slide, pptx, x, y, w, h) {
-    slide.addShape(pptx.ShapeType.rect, {
-      x, y, w, h,
-      fill: { color: "F8FAFC" }, line: { color: "E2E8F0", width: 1, dashType: "dash" }
-    });
-    slide.addText("Engineering Reference Visual", {
-      x, y: y + h / 2 - 0.2, w, h: 0.4,
-      fontFace: "Lexend", fontSize: 9, color: "94A3B8", align: "center"
-    });
+    // Intentionally left pure blank white so users can insert photos later without removing placeholder boxes or text
   }
 }
 

@@ -371,7 +371,7 @@ const SlideLayoutEngine = {
     const status = (slideData.status || slideData.project_status || "Completed");
     const catLower = category.toLowerCase();
     const titleLower = (rawTitle || "").toLowerCase();
-    const isProj = Boolean(slideData.is_project || catLower.includes('project') || titleLower.includes('project'));
+    const isProj = Boolean(slideData.is_project === true || catLower.includes('ongoing project') || catLower.includes('completed project'));
     const isCompletedProj = isProj && (status.toLowerCase().includes('complete') || catLower.includes('completed'));
     let description = slideData.description || slideData.ai_description || '';
     const isGenericDesc = !description || 
@@ -528,23 +528,40 @@ const SlideLayoutEngine = {
           <!-- Top Pill Badge + Split Title -->
           <div class="flex-shrink-0">
             <!-- Pill Badge (Project Type / Category) -->
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-white font-bold text-xs uppercase tracking-wider mb-1" 
-                 style="background: ${isCostSaving ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : (isProj ? (isCompletedProj ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)') : 'linear-gradient(135deg, #C5161D 0%, #B91C1C 100%)')}; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
-              <span>${isCostSaving ? '💰 COST SAVING INITIATIVE • PROCESS OPTIMIZATION' : (isProj ? (isCompletedProj ? '🏆 STRATEGIC PROJECT • COMPLETED' : '🚀 STRATEGIC PROJECT • ONGOING') : (slideData.category ? HELPERS.escapeHtml(slideData.category.toUpperCase()) : (slideData.project_type ? HELPERS.escapeHtml(slideData.project_type.toUpperCase()) : 'PROCESS IMPROVEMENT PROJECT')))}</span>
+            ${isProj && !isCompletedProj ? `
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-md font-extrabold text-sm tracking-tight mb-1"
+                 style="background: #F59E0B; color: #0F172A; box-shadow: 0 2px 4px rgba(245,158,11,0.22);">
+              <span>Ongoing Project</span>
             </div>
+            ` : `
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-white font-bold text-xs uppercase tracking-wider mb-1" 
+                 style="background: ${isCostSaving ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : (isCompletedProj ? 'linear-gradient(135deg, #059669 0%, #047857 100%)' : 'linear-gradient(135deg, #C5161D 0%, #B91C1C 100%)')}; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+              <span>${isCostSaving ? '💰 COST SAVING INITIATIVE • PROCESS OPTIMIZATION' : (isCompletedProj ? 'Completed Project' : (slideData.category ? HELPERS.escapeHtml(slideData.category.toUpperCase()) : (slideData.project_type ? HELPERS.escapeHtml(slideData.project_type.toUpperCase()) : 'MAJOR DEVELOPMENTS – PROCESS')))}</span>
+            </div>
+            `}
 
-            <!-- Split Title with Red/Emerald Left Accent Bar -->
+            <!-- Title with Red/Emerald Left Accent Bar -->
             <div class="flex items-stretch gap-2.5 my-1">
               <div style="width: 4px; background: ${isCostSaving ? '#059669' : '#C5161D'}; border-radius: 4px; flex-shrink: 0;"></div>
               <div>
                 <h1 style="font-size: ${titleFontSize}; font-weight: 800; color: #0F172A; line-height: 1.2; margin: 0; letter-spacing: -0.01em;">
-                  ${this.formatTitleWithAccent(fullRawTitle)}
+                  ${isProj ? HELPERS.escapeHtml(fullRawTitle) : this.formatTitleWithAccent(fullRawTitle)}
                 </h1>
               </div>
             </div>
           </div>
 
-          <!-- 2-Column Metadata Bar (Status option removed) -->
+          <!-- Metadata Bar: Single-row Concern Engineer for Projects, 2-Column for Standard Tasks -->
+          ${isProj ? `
+          <div class="flex items-center gap-2.5 py-2 px-4 rounded-xl border border-slate-200 bg-slate-50/90 flex-shrink-0">
+            <div class="w-6 h-6 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+            </div>
+            <div style="font-size: 12px; font-weight: 700; color: #64748B;">
+              CONCERN ENGINEER: <span style="font-weight: 800; color: #0F172A; font-size: 13px;">${engineer}</span>
+            </div>
+          </div>
+          ` : `
           <div class="grid grid-cols-2 gap-3 py-1.5 px-4 rounded-xl border border-slate-200 bg-slate-50/90 flex-shrink-0">
             <!-- Concern Engineer -->
             <div class="flex items-center gap-2.5">
@@ -563,11 +580,12 @@ const SlideLayoutEngine = {
                 <svg class="w-3.5 h-3.5 ${isCostSaving ? 'text-emerald-600' : 'text-red-600'}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
               </div>
               <div class="overflow-hidden">
-                <div style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">${isProj ? 'Project Deadline' : 'Category'}</div>
-                <div style="font-size: 12px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${isProj ? (slideData.deadline || '4-5 Months') : category}</div>
+                <div style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Category</div>
+                <div style="font-size: 12px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${category}</div>
               </div>
             </div>
           </div>
+          `}
 
           <!-- Highlighted Cost Saving Impact Box -->
           ${(isCostSaving && costSavingVal) ? `
@@ -589,26 +607,6 @@ const SlideLayoutEngine = {
           </div>
           ` : ''}
 
-          <!-- Strategic Project Status Note -->
-          ${(isProj && slideData.status_details) ? `
-          <div class="px-4 py-2 rounded-xl border border-sky-300 bg-gradient-to-r from-sky-50 via-blue-50 to-sky-50 flex items-center justify-between shadow-2xs flex-shrink-0">
-            <div class="flex items-center gap-2.5">
-              <div class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shadow-2xs">
-                ℹ️
-              </div>
-              <div>
-                <div style="font-size: 8.5px; font-weight: 800; color: #0369A1; text-transform: uppercase; letter-spacing: 0.08em;">Current Status Details</div>
-                <div style="font-size: 12px; font-weight: 700; color: #0F172A;">
-                  ${HELPERS.escapeHtml(slideData.status_details)}
-                </div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-extrabold text-[9px] uppercase tracking-wider">
-              ${HELPERS.escapeHtml(slideData.project_status || slideData.status || 'Ongoing')}
-            </span>
-          </div>
-          ` : ''}
-
           <!-- Description Card (Box 1: Clean sentences, fills vertical space) -->
           <div class="px-4 py-3 rounded-xl border border-slate-200/90 bg-slate-50/80 flex flex-col justify-center flex-1 min-h-0">
             <div class="flex items-center gap-1.5 mb-1.5 flex-shrink-0">
@@ -623,7 +621,7 @@ const SlideLayoutEngine = {
           </div>
 
           <!-- Key Impact Card (Box 2: Placed right after Description, fills remaining vertical space) -->
-          ${impacts.length > 0 ? `
+          ${impacts.length > 0 || isProj ? `
           <div class="px-4 py-3 rounded-xl border border-slate-200 bg-white flex flex-col justify-between flex-1 min-h-0 shadow-2xs">
             <div class="flex items-center gap-1.5 mb-1 flex-shrink-0">
               <div class="w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center flex-shrink-0 text-[9.5px] font-bold">
@@ -633,17 +631,23 @@ const SlideLayoutEngine = {
               <span class="text-[10px] font-mono text-slate-400 font-bold ml-auto">${impacts.length} Points</span>
             </div>
 
-            <div class="flex flex-col justify-around flex-1 py-0.5 gap-1.5">
-              ${impacts.map(imp => `
+            <div class="flex flex-col justify-around flex-1 py-0.5 gap-1">
+              ${(isProj ? impacts.slice(0, 3) : impacts).map(imp => `
                 <div class="flex items-start gap-2">
                   <span class="w-4 h-4 rounded bg-red-50 text-red-700 border border-red-200 flex items-center justify-center text-[9.5px] font-bold flex-shrink-0 mt-0.5" style="line-height: 1;">✔</span>
-                  <span style="font-size: 13.5px; font-weight: 600; color: #1E293B; line-height: 1.45;">${HELPERS.escapeHtml(imp.replace(/^[•\-\*]\s*/, '').trim())}</span>
+                  <span style="font-size: 13px; font-weight: 600; color: #1E293B; line-height: 1.4;">${HELPERS.escapeHtml(imp.replace(/^[•\-\*]\s*/, '').trim())}</span>
                 </div>
               `).join("")}
+              ${isProj ? `
+                <div class="mt-1 pt-1 border-t border-slate-100 text-[12px] leading-snug text-slate-800 space-y-0.5">
+                  <div><span class="font-extrabold underline text-[#0F172A]">Deadline:</span> ${HELPERS.escapeHtml(slideData.deadline || 'Ongoing')}</div>
+                  <div><span class="font-extrabold underline text-[#0F172A]">Current Status:</span> ${HELPERS.escapeHtml(slideData.status_details || slideData.project_status_details || slideData.project_status || slideData.status || 'Ongoing')}</div>
+                </div>
+              ` : ''}
             </div>
           </div>
           ` : `
-          <!-- When user deleted all impacts, show clean subtle empty placeholder -->
+          <!-- Empty Key Impact placeholder -->
           <div class="px-4 py-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 flex items-center justify-between text-slate-400 text-xs flex-1 min-h-0">
             <span>No key impact bullets entered</span>
             <span class="text-[10px] font-mono text-slate-400 font-bold">Empty</span>
@@ -652,52 +656,44 @@ const SlideLayoutEngine = {
 
         </div>
 
-        <!-- RIGHT COLUMN: MACHINE / PROCESS PHOTO (6 COLS) - Single Hero Photo -->
-        <div class="col-span-6 flex flex-col h-full rounded-2xl overflow-hidden border border-slate-200 relative shadow-md slide-photo-frame group" data-task-id="${slideData.task_id}"
-             style="min-height: 340px; background: #020617;"
+        <!-- RIGHT COLUMN: MACHINE / PROCESS PHOTO (6 COLS) - Clean White Background -->
+        <div class="col-span-6 flex flex-col h-full overflow-hidden relative slide-photo-frame group" data-task-id="${slideData.task_id}"
+             style="min-height: 340px; background: #FFFFFF;"
              ondragover="event.preventDefault(); this.classList.add('ring-2', 'ring-red-500', 'ring-inset');"
              ondragleave="this.classList.remove('ring-2', 'ring-red-500', 'ring-inset');"
              ondrop="this.classList.remove('ring-2', 'ring-red-500', 'ring-inset'); SlideLayoutEngine.handleImageDrop(event, '${slideData.task_id}', 'after_photo');">
           
-          ${(photoSingle && !String(photoSingle).includes('walton_red_reference_sample.jpg')) ? `
-            <!-- Main Equipment Photo (Requirement 2: Blur-Fit handles both landscape and portrait gracefully) -->
-            ${SlideLayoutEngine.renderPhotoContainerHtml(photoSingle, 'Process Development Implementation', slideData.task_id, 'after_photo', photoFit)}
-          ` : `
-            <!-- Modern Walton Process Engineering Placeholder -->
-            <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center" 
-                 style="background: radial-gradient(circle at 50% 50%, #1E293B 0%, #0F172A 100%);">
-              <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-3 shadow-inner">
-                <span style="font-size: 26px;">📸</span>
-              </div>
-              <div style="font-size: 13px; font-weight: 800; color: #F8FAFC; letter-spacing: 0.02em;">16:9 PROCESS TRIAL / EQUIPMENT PHOTO</div>
-              <div style="font-size: 10.5px; color: #94A3B8; margin-top: 4px; max-width: 260px; line-height: 1.4;">Click Replace or upload in Slide Studio to display implementation photo</div>
-              <button type="button" onclick="document.getElementById('frame-file-input-${slideData.task_id}').click()" 
-                      class="mt-4 px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg transition flex items-center gap-1.5 cursor-pointer">
-                <span>📷</span><span>Upload Slide Photo</span>
-              </button>
+          <!-- Top Bar: Photo Header Pill + Editor Toolbar cleanly ABOVE the photo space -->
+          <div class="flex items-center justify-between gap-2 pb-2 flex-shrink-0">
+            <div class="photo-header-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${isCostSaving ? 'bg-emerald-600' : 'bg-red-600'} text-white shadow-xs">
+              <span class="text-xs">${isCostSaving ? '💰' : '⚙️'}</span>
+              <span style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">
+                PROCESS DEVELOPMENT PHOTO
+              </span>
             </div>
-          `}
 
-          <!-- Top-Left Photo Badge (Requirement: "lekha ta photo upor diye thakbe. Process development photo, erokom name dio.") -->
-          <div class="photo-header-badge absolute top-2.5 left-2.5 z-20 px-3 py-1.5 rounded-lg ${isCostSaving ? 'bg-emerald-600/95' : 'bg-red-600/95'} backdrop-blur-md text-white flex items-center gap-1.5 shadow-md border border-white/25 pointer-events-none">
-            <span class="text-xs">${isCostSaving ? '💰' : '⚙️'}</span>
-            <span style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
-              PROCESS DEVELOPMENT PHOTO
-            </span>
+            <div class="pdf-strip flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition">
+              <button onclick="SlideLayoutEngine.togglePhotoFit(this, '${slideData.task_id}')" title="Toggle Blur-Fit / Fill-Crop (adjust aspect ratio)" 
+                      class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-mono font-bold shadow-xs flex items-center gap-1 transition cursor-pointer">
+                <span>${photoFit === 'cover' ? '📐' : '↔'}</span><span class="mode-label">${photoFit === 'cover' ? 'Fit (Blur)' : 'Fill (Crop)'}</span>
+              </button>
+              <button onclick="document.getElementById('frame-file-input-${slideData.task_id}').click()" title="Upload or Replace Image"
+                      class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-mono font-bold shadow-xs flex items-center gap-1 transition cursor-pointer">
+                <span>📷</span><span>${(photoSingle && !String(photoSingle).includes('walton_red_reference_sample.jpg')) ? 'Replace' : 'Add Photo'}</span>
+              </button>
+              <input type="file" id="frame-file-input-${slideData.task_id}" accept="image/*" class="hidden" 
+                     onchange="SlideLayoutEngine.handleFrameFileInput(this, '${slideData.task_id}', 'after_photo')" />
+            </div>
           </div>
 
-          <!-- Frame Toolbar: Fit/Fill Toggle & Direct Replace Button -->
-          <div class="absolute top-2.5 right-2.5 z-30 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition">
-            <button onclick="SlideLayoutEngine.togglePhotoFit(this, '${slideData.task_id}')" title="Toggle Blur-Fit / Fill-Crop (adjust aspect ratio)" 
-                    class="px-2.5 py-1 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/25 shadow-md flex items-center gap-1 transition cursor-pointer">
-              <span>${photoFit === 'cover' ? '📐' : '↔'}</span><span class="mode-label">${photoFit === 'cover' ? 'Fit (Blur)' : 'Fill (Crop)'}</span>
-            </button>
-            <button onclick="document.getElementById('frame-file-input-${slideData.task_id}').click()" title="Upload or Replace Image"
-                    class="px-2.5 py-1 rounded-lg bg-black/70 hover:bg-black/90 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/25 shadow-md flex items-center gap-1 transition cursor-pointer">
-              <span>📷</span><span>Replace</span>
-            </button>
-            <input type="file" id="frame-file-input-${slideData.task_id}" accept="image/*" class="hidden" 
-                   onchange="SlideLayoutEngine.handleFrameFileInput(this, '${slideData.task_id}', 'after_photo')" />
+          <div class="flex-1 min-h-0 relative bg-white overflow-hidden">
+          ${(photoSingle && !String(photoSingle).includes('walton_red_reference_sample.jpg')) ? `
+            <!-- Main Equipment Photo on Clean White -->
+            ${SlideLayoutEngine.renderPhotoContainerHtml(photoSingle, 'Process Development Implementation', slideData.task_id, 'after_photo', photoFit)}
+          ` : `
+            <!-- Intentionally Pure Blank White Photo Box (Photo added after download or via Replace button) -->
+            <div class="w-full h-full bg-white"></div>
+          `}
           </div>
         </div>
 
@@ -2635,7 +2631,7 @@ const SlideLayoutEngine = {
           <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; flex: 1;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 26px;">📈</span>
-              <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Yearly Impact (FY 25-26)</span>
+              <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Yearly Impact (FY 26-27)</span>
             </div>
             <div style="text-align: right;">
               <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">
@@ -3530,7 +3526,7 @@ const SlideLayoutEngine = {
           <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; flex: 1;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 26px;">📈</span>
-              <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Yearly Impact (FY 25-26)</span>
+              <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Yearly Impact (FY 26-27)</span>
             </div>
             <div style="text-align: right;">
               <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">

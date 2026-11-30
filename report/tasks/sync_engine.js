@@ -223,7 +223,12 @@ class SyncEngine {
           photo: photoGeneral,
           photo_before: photoBefore,
           photo_after: photoAfter,
-          status: overrides.status || "Completed",
+          status: overrides.status || task.status || task.project_status || "Completed",
+          is_project: Boolean(task.is_project || String(task.category || '').toLowerCase().includes('project')),
+          project_status: overrides.project_status || task.project_status || task.status || "",
+          deadline: overrides.deadline || task.deadline || "",
+          status_details: overrides.status_details || task.status_details || task.project_status_details || "",
+          project_status_details: overrides.project_status_details || task.project_status_details || task.status_details || "",
           investment: overrides.investment || (task.investment || "In-house / Direct Implementation"),
           has_manual_override: Object.keys(overrides).length > 0,
           manual_override_time: overrides.updated_at || null
