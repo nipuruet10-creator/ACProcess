@@ -62,7 +62,10 @@ class SyncEngine {
 
   async fetchServerOverrides(month = 'NOV-2026') {
     try {
-      const resp = await fetch(`api/sync_overrides.php?month=${encodeURIComponent(month)}`, { cache: 'no-store' });
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      const resp = await fetch(`api/sync_overrides.php?month=${encodeURIComponent(month)}`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (tid) clearTimeout(tid);
       if (resp.ok) {
         const data = await resp.json();
         if (data && data.success && data.overrides) {
@@ -218,7 +221,7 @@ class SyncEngine {
           impact: overrides.impact || (breakdownRecord ? breakdownRecord.ai_impact : []),
           metrics: overrides.metrics || (breakdownRecord ? breakdownRecord.metrics : []),
           quote: overrides.quote || (breakdownRecord ? breakdownRecord.quote : "Automation for a Smarter Tomorrow"),
-          category: overrides.category || task.category || (breakdownRecord ? breakdownRecord.ai_category : "Process development"),
+          category: (overrides.category || ((typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory) ? MasterDataManager.normalizeTaskCategory(task.category, task.is_project) : (task.category || "Major Development - Process"))),
           project_type: overrides.project_type || (breakdownRecord ? breakdownRecord.ai_project_type : "Process Improvement"),
           photo: photoGeneral,
           photo_before: photoBefore,
@@ -340,6 +343,23 @@ class SyncEngine {
         return true;
       });
 
+      // Normalize cached slide categories (respecting manual category override if set)
+      slides.forEach(s => {
+        if (!s || !s.task_id) return;
+        const ov = this.getManualOverride(s.task_id);
+        if (ov && ov.category) {
+          s.category = (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+            ? MasterDataManager.normalizeTaskCategory(ov.category, s.is_project)
+            : ov.category;
+        } else {
+          const t = validTaskMap.get(s.task_id) || validTaskMap.get(String(s.task_id).toLowerCase());
+          const srcCat = (t && t.category) ? t.category : s.category;
+          s.category = (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+            ? MasterDataManager.normalizeTaskCategory(srcCat, Boolean((t && t.is_project) || s.is_project))
+            : (srcCat || "Major Development - Process");
+        }
+      });
+
       // 2. Auto-include any active tasks from workbook not yet present in cached slides
       validTaskMap.forEach((t) => {
         if (!t || !t.task_id) return;
@@ -357,22 +377,9 @@ class SyncEngine {
             domainData = PROMPT_TEMPLATES.localFactualTransform(t);
           }
 
-          let slideCategory = t.category || (domainData && domainData.ai_category) || "Major Developments – Process";
-          const catLower = slideCategory.toLowerCase();
-          if (catLower.includes('ongoing project') || catLower.includes('completed project') || catLower === 'project' || catLower === 'process development' || catLower === 'others') {
-            const rawLower = String(t.task_name || '').toLowerCase();
-            if (rawLower.includes('part') || rawLower.includes('dismantling') || rawLower.includes('panel') || rawLower.includes('curling') || rawLower.includes('clamp')) {
-              slideCategory = "Major Developments – Parts";
-            } else if (rawLower.includes('die') || rawLower.includes('tool') || rawLower.includes('fixture') || rawLower.includes('jig')) {
-              slideCategory = "Major Developments – Tools";
-            } else if (rawLower.includes('fin') || rawLower.includes('coil') || rawLower.includes('sheet') || rawLower.includes('material') || rawLower.includes('tensile')) {
-              slideCategory = "Major Developments – Materials";
-            } else if (rawLower.includes('chemical') || rawLower.includes('swaat') || rawLower.includes('corrosion') || rawLower.includes('coating')) {
-              slideCategory = "Major Developments – Chemical";
-            } else {
-              slideCategory = "Major Developments – Process";
-            }
-          }
+          let slideCategory = (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+            ? MasterDataManager.normalizeTaskCategory(t.category, t.is_project)
+            : (t.category || "Major Development - Process");
 
           slides.push({
             task_id: tId,
@@ -545,12 +552,15 @@ class SyncEngine {
       };
 
       const normalizeCat = (catStr) => {
+        if (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory) {
+          return MasterDataManager.normalizeTaskCategory(catStr, false);
+        }
         const c = (catStr || '').trim();
         const lower = c.toLowerCase();
-        if (lower === 'process development' || lower === 'process optimization' || lower === 'process extension') {
-          return 'Major Developments – Process';
+        if (!c || lower === 'process development' || lower === 'process optimization' || lower === 'process extension') {
+          return 'Major Development - Process';
         }
-        return c || 'Major Developments – Process';
+        return c;
       };
 
       // Group standard tasks by normalized category, sort categories by Master Category Rank, then sort tasks in each category strictly by Engineer Sequence

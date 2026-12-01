@@ -232,7 +232,7 @@ const TmsSyncService = {
       return;
     }
 
-    const category = task.category || "Process development";
+    const category = task.category || "Major Development - Process";
 
     let container = document.getElementById('tms-confirm-modal-container');
     if (!container) {
@@ -742,7 +742,7 @@ const TmsSyncService = {
       totalDays: dates.totalDays,
       points: taskPoint,
       supervisorId: supId,
-      category: task.category || "Process development"
+      category: task.category || "Major Development - Process"
     };
 
     if (this.activeRelayMode === 'firebase_cloud_highway') {
@@ -1658,7 +1658,7 @@ const TmsSyncService = {
           totalDays: dates.totalDays,
           points: taskPt,
           supervisorId: supId,
-          category: t.category || "Process development"
+          category: t.category || "Major Development - Process"
         };
 
         let data = null;

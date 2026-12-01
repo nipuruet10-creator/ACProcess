@@ -45,7 +45,7 @@ const ExcelSyncService = {
             sl: colA,
             task_name: colB,
             task_details: colC,
-            category: colD || "Process development",
+            category: colD || "Major Development - Process",
             points: parseFloat(colE) || 50,
             row_index: rIdx + 1
           });
@@ -106,7 +106,7 @@ const ExcelSyncService = {
           idx + 1,
           t.task_name,
           t.task_details || "",
-          t.category || "Process development",
+          t.category || "Major Development - Process",
           t.points || 50,
           t.engineer,
           t.task_id,

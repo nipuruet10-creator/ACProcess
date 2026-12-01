@@ -37,7 +37,7 @@ class PPTXGenerator {
 
     try {
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
       const resp = await fetch(fetchUrl, { mode: 'cors', signal: controller ? controller.signal : undefined });
       if (timeoutId) clearTimeout(timeoutId);
       if (resp.ok) {
@@ -52,9 +52,12 @@ class PPTXGenerator {
           this._photoBase64Cache.set(cleanUrl, base64);
           return base64;
         }
+      } else if (resp.status >= 400) {
+        this._photoBase64Cache.set(cleanUrl, null);
+        return null;
       }
     } catch (e) {
-      // Quiet fallback
+      // Quiet fallback to Image load only if fetch threw
     }
 
     if (typeof document !== 'undefined') {
@@ -62,7 +65,7 @@ class PPTXGenerator {
         const dataUrl = await new Promise((resolve) => {
           const img = new Image();
           img.crossOrigin = 'Anonymous';
-          const imgTimer = setTimeout(() => resolve(null), 6000);
+          const imgTimer = setTimeout(() => resolve(null), 2500);
           img.onload = () => {
             clearTimeout(imgTimer);
             try {
@@ -186,8 +189,14 @@ class PPTXGenerator {
                 raw_task_name: t.task_name,
                 slide_title: t.task_name,
                 description: t.task_details || "Implemented engineering process improvement for regular production.",
-                category: t.category || "Process development",
-                status: t.status || "Completed",
+                category: (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+                  ? MasterDataManager.normalizeTaskCategory(t.category, Boolean(t.is_project))
+                  : (t.category || "Major Development - Process"),
+                status: t.status || t.project_status || "Completed",
+                is_project: Boolean(t.is_project === true),
+                project_status: t.project_status || t.status || "",
+                deadline: t.deadline || "",
+                status_details: t.status_details || t.project_status_details || "",
                 investment: t.investment || (t.savings ? `BDT ${t.savings}` : "In-house / Direct Implementation"),
                 include_in_report: "YES",
                 photo: t.photo_1 || t.photo || null,
@@ -274,12 +283,15 @@ class PPTXGenerator {
 
     if (sequenceMode === 'category') {
       const normalizeCat = (catStr) => {
+        if (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory) {
+          return MasterDataManager.normalizeTaskCategory(catStr, false);
+        }
         const c = (catStr || '').trim();
         const lower = c.toLowerCase();
-        if (lower === 'process development' || lower === 'process optimization' || lower === 'process extension') {
-          return 'Major Developments – Process';
+        if (!c || lower === 'process development' || lower === 'process optimization' || lower === 'process extension') {
+          return 'Major Development - Process';
         }
-        return c || 'Major Developments – Process';
+        return c;
       };
 
       // Group standard tasks strictly by normalized task category matching Task Input
@@ -333,11 +345,10 @@ class PPTXGenerator {
 
     const taskSlides = [...sequencedStandardTasks, ...completedProjectSlides, ...ongoingProjectSlides];
 
-    // Fetch latest photos from Hostinger SSD Server before embedding
-    if (typeof window !== 'undefined' && window.photoManager && window.photoManager.fetchPhotosFromServer) {
+    // Fetch latest photos from Hostinger SSD Server only if not already pre-fetched by ExportController
+    if (!reportData._photosPreFetched && typeof window !== 'undefined' && window.photoManager && window.photoManager.fetchPhotosFromServer) {
       try {
         await window.photoManager.fetchPhotosFromServer(monthName);
-        await window.photoManager.fetchPhotosFromServer('ALL');
       } catch (pmSyncErr) {
         console.warn("[PptxGenerator] fetchPhotosFromServer warning:", pmSyncErr);
       }
@@ -386,6 +397,13 @@ class PPTXGenerator {
       ? SpecialSectionsManager.getCostSavingSectionIds(monthName)
       : ['cost_saving'];
 
+    // Pre-resolve cover logo cleanly so writeFile never hangs on XHR
+    try {
+      this._cachedLogoDataUrl = await this._resolvePhotoBase64("assets/img/walton_logo.png");
+    } catch (e) {
+      this._cachedLogoDataUrl = null;
+    }
+
     // Pre-resolve special section photos (Workshop, BOM, Completed Project, Cost Saving(s)) to Base64
     const specialPhotos = {};
     const specialIds = ['workshop', 'bom', 'completed_project', ...costSavingIds];
@@ -393,6 +411,10 @@ class PPTXGenerator {
       let rawUrl = null;
       if (typeof SpecialSectionsManager !== 'undefined') {
         rawUrl = SpecialSectionsManager.getSectionPhoto(secId, monthName);
+      }
+      // Skip non-existent stock placeholder paths so export never stalls waiting on 404
+      if (rawUrl && String(rawUrl).includes('_slide_reference.')) {
+        rawUrl = null;
       }
       if (rawUrl) {
         try {
@@ -715,11 +737,16 @@ class PPTXGenerator {
 
     // Center Stage: Walton Logo (Exact 1:1 Aspect Ratio: 1.35 x 1.35 inches centered)
     try {
-      slide.addImage({
-        path: "assets/img/walton_logo.png",
-        x: 5.99, y: 0.95, w: 1.35, h: 1.35,
-        sizing: { type: "contain", w: 1.35, h: 1.35 }
-      });
+      if (this._cachedLogoDataUrl && this._cachedLogoDataUrl.startsWith('data:image/')) {
+        slide.addImage({
+          data: this._cachedLogoDataUrl,
+          x: 5.99, y: 0.95, w: 1.35, h: 1.35,
+          sizing: { type: "contain", w: 1.35, h: 1.35 }
+        });
+      } else {
+        slide.addShape(pptx.ShapeType.diamond, { x: 6.37, y: 1.1, w: 0.6, h: 0.6, fill: { color: redPrimary }, line: { color: redPrimary } });
+        slide.addText("WALTON", { x: 0.8, y: 1.8, w: 11.7, h: 0.55, fontFace: font, fontSize: 28, bold: true, color: navyPrimary, align: "center" });
+      }
     } catch(err) {
       slide.addShape(pptx.ShapeType.diamond, { x: 6.37, y: 1.1, w: 0.6, h: 0.6, fill: { color: redPrimary }, line: { color: redPrimary } });
       slide.addText("WALTON", { x: 0.8, y: 1.8, w: 11.7, h: 0.55, fontFace: font, fontSize: 28, bold: true, color: navyPrimary, align: "center" });
@@ -2126,7 +2153,8 @@ class PPTXGenerator {
       });
 
       // Title (Requirement 8: dynamic font scaling for long titles)
-      const displayTitle = (item && item.trim() && item.trim() !== "—") ? item : "— (Pending completion)";
+      const itemStr = (item && typeof item === 'object') ? String(item.name || item.title || '') : String(item || '');
+      const displayTitle = (itemStr.trim() && itemStr.trim() !== "—") ? itemStr.trim() : "— (Pending completion)";
       const tLen = displayTitle.length;
       let fontSize = 10;
       let lineSpacing = 14;
@@ -3250,7 +3278,7 @@ class PPTXGenerator {
       slide.background = { color: "F0FDF4" };
     }
 
-    let badgeText = (task.category || "MAJOR DEVELOPMENTS – PROCESS").toUpperCase();
+    let badgeText = (task.category || "MAJOR DEVELOPMENT - PROCESS").toUpperCase();
     let badgeFill = redPrimary;
     let badgeTextColor = "FFFFFF";
     let badgeFontSize = 8.5;

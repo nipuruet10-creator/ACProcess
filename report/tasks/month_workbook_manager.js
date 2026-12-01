@@ -682,7 +682,13 @@ class MonthWorkbookManager {
       if (cat.includes('ongoing project') || cat.includes('completed project') || cat.includes('strategic project') || cat.includes('cost saving')) return false;
       return true;
     });
-    return this.deduplicateTasks(filtered, m);
+    const deduped = this.deduplicateTasks(filtered, m);
+    if (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory) {
+      deduped.forEach(t => {
+        t.category = MasterDataManager.normalizeTaskCategory(t.category, false);
+      });
+    }
+    return deduped;
   }
 
   getTask(month, taskId) {
@@ -768,7 +774,7 @@ class MonthWorkbookManager {
     return candidateId;
   }
 
-  addTask(month, engineerOrAssignee, taskName = "", includeInReport = "YES", taskDetails = "", category = "Process development", points = "", supervisor = "", options = {}) {
+  addTask(month, engineerOrAssignee, taskName = "", includeInReport = "YES", taskDetails = "", category = "Major Development - Process", points = "", supervisor = "", options = {}) {
     const m = this.normalizeMonth(month);
     if (!this.workbooks[m]) {
       this.workbooks[m] = [];
@@ -820,7 +826,11 @@ class MonthWorkbookManager {
       supervisor: cleanSupervisor,
       task_name: taskName.trim(),
       task_details: (taskDetails || "").trim(),
-      category: (category || "Process development").trim(),
+      category: isProject
+        ? (category === 'Completed Projects' ? 'Completed Projects' : 'Ongoing Projects')
+        : ((typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+            ? MasterDataManager.normalizeTaskCategory(category, false)
+            : (category || "Major Development - Process").trim()),
       points: parsedPts, // Task Point (Actual Point)
       include_in_report: includeInReport === "NO" ? "NO" : "YES",
       status: "",
@@ -909,7 +919,7 @@ class MonthWorkbookManager {
       let taskName = (t.task_name || "").trim();
       let includeInReport = t.include_in_report === "NO" ? "NO" : "YES";
       let taskDetails = (t.task_details || "").trim();
-      let category = (t.category || "Process development").trim();
+      let category = (t.category || "Major Development - Process").trim();
       let points = (t.points !== "" && t.points !== undefined && t.points !== null && !isNaN(parseFloat(t.points))) ? parseFloat(t.points) : "";
       let supervisor = t.supervisor || "Kamrul (44819)";
 
@@ -1013,7 +1023,7 @@ class MonthWorkbookManager {
         month: m,
         task_name: domName || updates.task_name || "",
         task_details: domDetails || updates.task_details || "",
-        category: updates.category || "Process development",
+        category: updates.category || "Major Development - Process",
         points: updates.points !== undefined ? updates.points : "",
         supervisor: updates.supervisor || "Kamrul (44819)",
         assignee: updates.assignee || updates.engineer || "Sazzad (50463)",

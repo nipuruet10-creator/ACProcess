@@ -528,7 +528,7 @@ const MonthlyInputView = {
       "",
       "YES",
       "",
-      "Process development",
+      "Major Development - Process",
       "",
       defaultSup,
       { last_updated: new Date().toISOString(), assignee: defaultEng, engineer: defaultEng }
@@ -1084,7 +1084,7 @@ const MonthlyInputView = {
 
     try {
       let steps = "";
-      const category = (task && task.category) ? task.category : "Process development";
+      const category = (task && task.category) ? task.category : "Major Development - Process";
 
       // 1. Fast AI call with strict 1500ms timeout race to prevent UI freeze
       try {
@@ -1406,7 +1406,7 @@ const MonthlyInputView = {
       let sup = fallbackSup;
       let name = "";
       let details = "";
-      let cat = "Process development";
+      let cat = "Major Development - Process";
       let pts = "";
 
       if (hasHeader && colMap.name !== -1) {
@@ -1432,7 +1432,7 @@ const MonthlyInputView = {
         if (workingCells.length >= 6) {
           name = workingCells[0] || "";
           details = workingCells[1] || "";
-          cat = workingCells[2] || "Process development";
+          cat = workingCells[2] || "Major Development - Process";
           const parsedNum = parseFloat(workingCells[3]);
           pts = isNaN(parsedNum) ? "" : parsedNum;
           sup = (workingCells[4] && workingCells[4].trim()) ? workingCells[4].trim() : fallbackSup;
@@ -1441,7 +1441,7 @@ const MonthlyInputView = {
           eng = workingCells[0];
           name = workingCells[1] || "";
           details = workingCells[2] || "";
-          cat = workingCells[3] || "Process development";
+          cat = workingCells[3] || "Major Development - Process";
           if (workingCells[4] && workingCells[4].trim() !== "") {
             const num = parseFloat(workingCells[4]);
             pts = isNaN(num) ? "" : num;
@@ -1452,7 +1452,7 @@ const MonthlyInputView = {
           if (workingCells[2]) {
             if (!isNaN(parseFloat(workingCells[2]))) {
               pts = parseFloat(workingCells[2]);
-              cat = workingCells[3] || "Process development";
+              cat = workingCells[3] || "Major Development - Process";
             } else {
               cat = workingCells[2];
               if (workingCells[3] && workingCells[3].trim() !== "") {
@@ -1513,7 +1513,7 @@ const MonthlyInputView = {
           supervisor: sup || fallbackSup,
           task_name: name,
           task_details: details.replace(/\\n/g, '\n'),
-          category: cat || "Process development",
+          category: cat || "Major Development - Process",
           points: pts,
           include_in_report: "YES"
         });
@@ -1803,7 +1803,7 @@ const MonthlyInputView = {
           t.task_name,
           t.include_in_report || "YES",
           t.task_details || "",
-          t.category || "Process development",
+          t.category || "Major Development - Process",
           (t.points !== "" && t.points !== undefined && t.points !== null) ? t.points : "",
           t.supervisor || "Kamrul (44819)"
         );
@@ -1978,7 +1978,13 @@ const MonthlyInputView = {
             <select id="task-category-select-${t.task_id}" 
                     onchange="MonthlyInputView.handleInlineUpdate('${t.task_id}', 'category', this.value)"
                     class="w-full h-8 bg-blue-50/70 hover:bg-blue-100/60 text-blue-700 border border-blue-200 hover:border-blue-300 focus:border-blue-500 rounded-lg px-2 py-0.5 text-xs font-semibold text-left focus:outline-none cursor-pointer transition truncate">
-              ${((t.category && !categories.includes(t.category)) ? [t.category, ...categories] : categories).map(c => `<option value="${c}" ${t.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              ${(() => {
+                const normCat = (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+                  ? MasterDataManager.normalizeTaskCategory(t.category, t.is_project)
+                  : (t.category || "Major Development - Process");
+                const opts = (normCat && !categories.includes(normCat)) ? [normCat, ...categories] : categories;
+                return opts.map(c => `<option value="${c}" ${normCat === c ? 'selected' : ''}>${c}</option>`).join('');
+              })()}
             </select>
           </div>
         </td>

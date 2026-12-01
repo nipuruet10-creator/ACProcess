@@ -134,11 +134,10 @@ const ExportController = {
     // Filter out any slide where include_in_report is NO (Requirement 2)
     activeSlides = activeSlides.filter(s => s.include_in_report !== "NO" && s.monthly_report !== "NO");
 
-    // Fetch latest photos from Hostinger SSD Server before building payload
+    // Fetch latest photos from Hostinger SSD Server before building payload (single fast sync)
     if (typeof window !== 'undefined' && window.photoManager && window.photoManager.fetchPhotosFromServer) {
       try {
-        await window.photoManager.fetchPhotosFromServer(selectedMonth);
-        await window.photoManager.fetchPhotosFromServer('ALL');
+        await window.photoManager.fetchPhotosFromServer(sMonth);
       } catch (pmSyncErr) {
         console.warn("[ExportController] fetchPhotosFromServer warning:", pmSyncErr);
       }
@@ -164,8 +163,15 @@ const ExportController = {
           raw_task_name: t.task_name,
           slide_title: t.task_name,
           description: t.task_details || "Implemented engineering process improvement for regular production.",
-          category: t.category || "Process development",
-          status: t.status || "Completed",
+          category: (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+            ? MasterDataManager.normalizeTaskCategory(t.category, Boolean(t.is_project))
+            : (t.category || "Major Development - Process"),
+          status: t.status || t.project_status || "Completed",
+          is_project: Boolean(t.is_project === true),
+          project_status: t.project_status || t.status || "",
+          deadline: t.deadline || "",
+          status_details: t.status_details || t.project_status_details || "",
+          project_status_details: t.project_status_details || t.status_details || "",
           investment: t.investment || (t.savings ? `BDT ${t.savings}` : "In-house / Direct Implementation"),
           include_in_report: "YES",
           photo: t.photo_1 || t.photo || null,
@@ -337,7 +343,8 @@ const ExportController = {
         yearlyImpact: cleanYearlyImpact,
         kpis: kpis
       },
-      topWorksData: topWorksData
+      topWorksData: topWorksData,
+      _photosPreFetched: true
     };
 
     return { reportData, activeSlides };
@@ -346,9 +353,17 @@ const ExportController = {
   /**
    * Export 100% Editable PowerPoint (PPTX)
    */
-  async exportPPTX(selectedMonth = null, template = null) {
+  async exportPPTX(selectedMonth = null, template = null, btnEl = null) {
     const sMonth = selectedMonth || this.activeExportMonth || this.getDefaultMonth();
     const tmpl = template || this.selectedTemplate || "walton_executive_crimson";
+    const origBtnHtml = btnEl ? btnEl.innerHTML : null;
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span>⏳</span> <span>Generating PPTX...</span>';
+    }
+    if (typeof window.showToast === 'function') {
+      window.showToast(`⏳ Preparing PPTX slides for ${sMonth}...`, "info");
+    }
     try {
       const { reportData, activeSlides } = await this.buildReportPayload(sMonth, tmpl);
       if (activeSlides.length === 0) {
@@ -357,7 +372,7 @@ const ExportController = {
       }
 
       if (typeof window.showToast === 'function') {
-        window.showToast(`Generating Editable PPTX (${tmpl === 'industrial_innovation_blue' ? 'Industrial Blue' : 'Executive Crimson'})...`, "info");
+        window.showToast(`Generating Editable PPTX (${activeSlides.length} slides)...`, "info");
       }
 
       const pptxGen = window.pptxGenerator || (typeof PPTXGenerator !== 'undefined' ? new PPTXGenerator() : null);
@@ -366,11 +381,22 @@ const ExportController = {
       }
 
       const fileName = await pptxGen.generatePresentation(reportData, tmpl);
+      if (fileName && typeof window.showToast === 'function') {
+        window.showToast(`✅ Downloaded: ${fileName}`, "success");
+      }
       return fileName;
     } catch (err) {
       console.error("PPTX Export failed:", err);
+      if (typeof window.showToast === 'function') {
+        window.showToast("❌ PPTX Export error: " + err.message, "error");
+      }
       alert("PPTX Export error: " + err.message);
       return null;
+    } finally {
+      if (btnEl && origBtnHtml !== null) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origBtnHtml;
+      }
     }
   },
 

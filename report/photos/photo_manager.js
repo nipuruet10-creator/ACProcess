@@ -411,7 +411,10 @@ class PhotoManager {
   async fetchPhotosFromServer(month = 'SEP-2026') {
     try {
       const q = month ? `?month=${encodeURIComponent(month)}` : '';
-      const resp = await fetch(this._getApiUrl(`api/get_photos.php${q}`), { cache: 'no-store' });
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      const resp = await fetch(this._getApiUrl(`api/get_photos.php${q}`), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (tid) clearTimeout(tid);
       if (resp.ok) {
         const data = await resp.json();
         if (data && data.success && data.photos) {

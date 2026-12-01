@@ -17,6 +17,16 @@ const REPORT_CATEGORY_META = {
     labelColor: "#1E3A8A",
     shadow: "rgba(59,130,246,0.16)"
   },
+  "major development - process": {
+    label: "Process Developed",
+    icon: "⚙️",
+    note: "SOP & Method Engineering",
+    bg: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
+    border: "#60A5FA",
+    valColor: "#1D4ED8",
+    labelColor: "#1E3A8A",
+    shadow: "rgba(59,130,246,0.16)"
+  },
   "major developments - process": {
     label: "Process Developed",
     icon: "⚙️",
@@ -26,6 +36,16 @@ const REPORT_CATEGORY_META = {
     valColor: "#1D4ED8",
     labelColor: "#1E3A8A",
     shadow: "rgba(59,130,246,0.16)"
+  },
+  "major development - tools": {
+    label: "Tools Developed",
+    icon: "🔧",
+    note: "Jigs, Dies & Fixtures",
+    bg: "linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)",
+    border: "#818CF8",
+    valColor: "#4338CA",
+    labelColor: "#312E81",
+    shadow: "rgba(99,102,241,0.16)"
   },
   "major developments - tools": {
     label: "Tools Developed",
@@ -37,6 +57,16 @@ const REPORT_CATEGORY_META = {
     labelColor: "#312E81",
     shadow: "rgba(99,102,241,0.16)"
   },
+  "major development - parts": {
+    label: "Parts Developed",
+    icon: "🔩",
+    note: "Components & Sheet Metal",
+    bg: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)",
+    border: "#34D399",
+    valColor: "#047857",
+    labelColor: "#064E3B",
+    shadow: "rgba(16,185,129,0.16)"
+  },
   "major developments - parts": {
     label: "Parts Developed",
     icon: "🔩",
@@ -47,6 +77,16 @@ const REPORT_CATEGORY_META = {
     labelColor: "#064E3B",
     shadow: "rgba(16,185,129,0.16)"
   },
+  "major development - materials": {
+    label: "Materials Development",
+    icon: "🧪",
+    note: "Raw Materials & Metallurgy",
+    bg: "linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)",
+    border: "#4ADE80",
+    valColor: "#15803D",
+    labelColor: "#14532D",
+    shadow: "rgba(34,197,94,0.16)"
+  },
   "major developments - materials": {
     label: "Materials Development",
     icon: "🧪",
@@ -56,6 +96,16 @@ const REPORT_CATEGORY_META = {
     valColor: "#15803D",
     labelColor: "#14532D",
     shadow: "rgba(34,197,94,0.16)"
+  },
+  "major development - chemicals": {
+    label: "Chemical Development",
+    icon: "🔬",
+    note: "SWAAT Trials & Chemicals",
+    bg: "linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)",
+    border: "#22D3EE",
+    valColor: "#0E7490",
+    labelColor: "#164E63",
+    shadow: "rgba(6,182,212,0.16)"
   },
   "major developments - chemical": {
     label: "Chemical Development",
@@ -697,7 +747,7 @@ const MonthlyReportView = {
       const titleInput = document.getElementById('edit-slide-title');
       const catInput = document.getElementById('edit-slide-category');
       const taskName = (titleInput ? titleInput.value.trim() : '') || taskId;
-      const category = (catInput ? catInput.value.trim() : '') || 'Process development';
+      const category = (catInput ? catInput.value.trim() : '') || 'Major Development - Process';
       if (!taskName) {
         if (typeof window.showToast === 'function') {
           window.showToast("Please enter a slide title or task name first.", "warning");
@@ -1638,24 +1688,23 @@ const MonthlyReportView = {
       allEngineersList.unshift(currentEngineer);
     }
 
-    // Requirement 1: Only Major Developments – Process, Chemical, Tools, Parts, Materials
     const allCategories = [
-      "Major Developments – Process",
-      "Major Developments – Chemical",
-      "Major Developments – Tools",
-      "Major Developments – Parts",
-      "Major Developments – Materials"
+      "Major Development - Process",
+      "Major Development - Tools",
+      "Major Development - Parts",
+      "Major Development - Materials",
+      "Major Development - Chemicals"
     ];
 
     const normCat = s => String(s || '').replace(/[\u2013\u2014-]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
     const curNorm = normCat(currentCategory);
     let matchedCategory = allCategories.find(c => normCat(c) === curNorm);
     if (!matchedCategory) {
-      if (curNorm.includes('chemical')) matchedCategory = "Major Developments – Chemical";
-      else if (curNorm.includes('tool') || curNorm.includes('fixture') || curNorm.includes('die')) matchedCategory = "Major Developments – Tools";
-      else if (curNorm.includes('part') || curNorm.includes('sfg')) matchedCategory = "Major Developments – Parts";
-      else if (curNorm.includes('material') || curNorm.includes('coil') || curNorm.includes('sheet')) matchedCategory = "Major Developments – Materials";
-      else matchedCategory = "Major Developments – Process";
+      if (curNorm.includes('chemical')) matchedCategory = "Major Development - Chemicals";
+      else if (curNorm.includes('tool')) matchedCategory = "Major Development - Tools";
+      else if (curNorm.includes('part')) matchedCategory = "Major Development - Parts";
+      else if (curNorm.includes('material')) matchedCategory = "Major Development - Materials";
+      else matchedCategory = "Major Development - Process";
     }
 
     const container = this.renderContainer();
@@ -2723,7 +2772,7 @@ const MonthlyReportView = {
             <button onclick="MonthlyReportView.previewFullDeck()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
               <span>👁️</span> <span>Preview Deck</span>
             </button>
-            <button onclick="ExportController.exportPPTX('${month}')" title="100% Native Editable PPTX" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-xs font-black text-white shadow-xs transition flex items-center gap-1 cursor-pointer">
+            <button onclick="ExportController.exportPPTX('${month}', null, this)" title="100% Native Editable PPTX" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-xs font-black text-white shadow-xs transition flex items-center gap-1 cursor-pointer">
               <span>📊</span> <span>Download PPTX</span>
             </button>
             <button onclick="ExportController.exportPDF('${month}')" class="px-2 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 border border-slate-200 transition flex items-center gap-1 shadow-2xs cursor-pointer">

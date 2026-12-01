@@ -112,13 +112,16 @@ const TaskFormView = {
 
     const currentEng = task ? (task.assignee || task.engineer) : (engineers[0] ? engineers[0].display : "Sazzad (50463)");
     const currentSup = task ? (task.supervisor || "Kamrul (44819)") : "Kamrul (44819)";
-    const currentCat = task ? (task.category || "Process development") : "Process development";
+    const rawCat = task ? (task.category || "Major Development - Process") : "Major Development - Process";
+    const currentCat = (typeof MasterDataManager !== 'undefined' && MasterDataManager.normalizeTaskCategory)
+      ? MasterDataManager.normalizeTaskCategory(rawCat, task && task.is_project)
+      : rawCat;
     const currentPts = (task && task.points !== undefined && task.points !== null && task.points !== "") ? task.points : "";
     const currentDetails = task ? (task.task_details || "") : "";
 
     const categories = (typeof MASTER_LISTS !== 'undefined' && MASTER_LISTS.CATEGORIES)
       ? MASTER_LISTS.CATEGORIES
-      : ["Process development", "Ongoing Projects", "Completed Projects", "Quality improvement", "Cost reduction", "Safety improvement", "Capacity enhancement", "Maintenance & overhaul"];
+      : ["Major Development - Process", "Major Development - Tools", "Major Development - Parts", "Major Development - Materials", "Major Development - Chemicals"];
 
     const availableMonths = workbookMgr.getAllMonths();
 

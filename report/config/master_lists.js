@@ -24,25 +24,11 @@ const MASTER_ADMIN_CREDENTIALS = {
 };
 
 const DEFAULT_CATEGORIES = [
-  "Process development",
-  "BOM verification",
-  "Cost savings (Local)",
-  "Cost Savings (IBU)",
-  "FG BOM/ SFG",
-  "New model(Local)",
-  "Process optimization",
-  "Process extension",
-  "Project",
-  "Major Developments – Process",
-  "Major Developments – Tools",
-  "Major Developments – Parts",
-  "Major Developments – Materials",
-  "Major Developments – Chemical",
-  "Cost Saving",
-  "Ongoing Projects",
-  "Completed Projects",
-  "Top 5 Works & Projects",
-  "Others"
+  "Major Development - Process",
+  "Major Development - Tools",
+  "Major Development - Parts",
+  "Major Development - Materials",
+  "Major Development - Chemicals"
 ];
 
 const REMOVED_ENGINEER_IDS = new Set(["28117", "37486", "40121", "39635", "46484", "51121", "2571", "44819", "51020"]);
@@ -122,11 +108,14 @@ function loadMasterEngineers() {
 
 function loadMasterCategories() {
   try {
-    const saved = localStorage.getItem("walton_pd_master_categories_v1");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return Array.from(new Set([...DEFAULT_CATEGORIES, ...parsed]));
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem("walton_pd_master_categories_v1");
+      const saved = localStorage.getItem("walton_pd_master_categories_v2");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return Array.from(new Set([...DEFAULT_CATEGORIES, ...parsed]));
+        }
       }
     }
   } catch (e) {
@@ -378,6 +367,19 @@ const MasterDataManager = {
     return MASTER_LISTS.CATEGORIES;
   },
 
+  normalizeTaskCategory(category, isProject = false) {
+    const raw = String(category || "").replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ").trim();
+    const lower = raw.toLowerCase();
+    if (isProject || lower.includes("ongoing project") || lower.includes("completed project")) {
+      return lower.includes("complete") ? "Completed Projects" : "Ongoing Projects";
+    }
+    if (lower.startsWith("major development") && lower.includes("tool")) return "Major Development - Tools";
+    if (lower.startsWith("major development") && lower.includes("part")) return "Major Development - Parts";
+    if (lower.startsWith("major development") && lower.includes("material")) return "Major Development - Materials";
+    if (lower.startsWith("major development") && lower.includes("chemical")) return "Major Development - Chemicals";
+    return "Major Development - Process";
+  },
+
   isProjectCategory(category) {
     if (!category) return false;
     const cat = String(category).trim().toLowerCase();
@@ -410,7 +412,7 @@ const MasterDataManager = {
 
   saveCategories() {
     try {
-      localStorage.setItem("walton_pd_master_categories_v1", JSON.stringify(MASTER_LISTS.CATEGORIES));
+      localStorage.setItem("walton_pd_master_categories_v2", JSON.stringify(MASTER_LISTS.CATEGORIES));
     } catch (e) {
       console.error("Failed to save master categories:", e);
     }
