@@ -335,7 +335,7 @@ const TmsSyncService = {
                   <span>🔑</span> <span>Walton TMS Password for ${escape(engFullName)} (${empId})</span>
                 </label>
                 <div class="relative flex items-center">
-                  <input type="password" id="tms-confirm-password" value=""
+                  <input type="password" id="tms-confirm-password" autocomplete="new-password" value=""
                          placeholder="Enter Walton TMS Password..."
                          class="w-full bg-white border border-amber-300 focus:border-amber-600 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500 pr-10 shadow-xs" 
                          onkeydown="if(event.key==='Enter') TmsSyncService.handleConfirmModalSubmit('${month}', '${task.task_id}', '${empId}')" />
