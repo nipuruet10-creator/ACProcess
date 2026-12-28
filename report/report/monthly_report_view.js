@@ -240,6 +240,9 @@ const MonthlyReportView = {
     this.searchQuery = "";
     if (typeof FinalEditorView !== 'undefined') FinalEditorView.selectedMonth = month;
     if (typeof MonthlyInputView !== 'undefined') MonthlyInputView.selectedMonth = month;
+    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.bindMonthListeners) {
+      FirebaseSyncService.bindMonthListeners(month);
+    }
     if (typeof photoManager !== 'undefined' && photoManager.fetchPhotosFromServer) {
       photoManager.fetchPhotosFromServer(month).catch(() => {});
     }

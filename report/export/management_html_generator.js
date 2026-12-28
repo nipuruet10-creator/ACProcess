@@ -39,7 +39,7 @@ const ManagementHTMLGenerator = {
     });
 
     // Engineer-sequenced Concern sorting (Requirement 10)
-    let engineerSeq = ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Anam'];
+    let engineerSeq = ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Jowel'];
     if (typeof SettingsView !== 'undefined' && SettingsView.getMgmtEngineerSequence) {
       try { engineerSeq = SettingsView.getMgmtEngineerSequence(); } catch(e) {}
     } else if (typeof localStorage !== 'undefined') {

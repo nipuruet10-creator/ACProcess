@@ -526,7 +526,7 @@ const SettingsView = {
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
                   Categories sequence: <em>Process &gt; Tools &gt; Parts &gt; Cost &gt; Manpower &gt; BOM &gt; Projects</em>.<br/>
-                  Within each category, tasks are strictly ordered by Engineer: <strong>Sazzad &gt; Rafi &gt; Faiyaz &gt; Abdullah &gt; Emon &gt; Pear &gt; Hashmi &gt; Anam</strong>.
+                  Within each category, tasks are strictly ordered by Engineer: <strong>Sazzad &gt; Rafi &gt; Faiyaz &gt; Abdullah &gt; Emon &gt; Pear &gt; Hashmi &gt; Jowel</strong>.
                 </p>
               </div>
             </label>
@@ -957,14 +957,26 @@ const SettingsView = {
     }
   },
 
-  DEFAULT_ENGINEER_SEQUENCE: ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Anam', 'Jowel'],
+  DEFAULT_ENGINEER_SEQUENCE: ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Jowel'],
+
+  _filterRemovedEngineers(seq) {
+    if (!Array.isArray(seq)) return [...this.DEFAULT_ENGINEER_SEQUENCE];
+    const removedNames = (typeof REMOVED_ENGINEER_NAMES !== 'undefined' && REMOVED_ENGINEER_NAMES instanceof Set)
+      ? REMOVED_ENGINEER_NAMES
+      : new Set(['mahmud', 'anam']);
+    const cleaned = seq.filter(name => {
+      const n = String(name || '').trim().toLowerCase();
+      return n && !removedNames.has(n);
+    });
+    return cleaned.length > 0 ? cleaned : [...this.DEFAULT_ENGINEER_SEQUENCE];
+  },
 
   getMonthlyEngineerSequence() {
     try {
       const saved = localStorage.getItem('walton_monthly_engineer_seq');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return this._filterRemovedEngineers(parsed);
       }
     } catch (e) {}
     return [...this.DEFAULT_ENGINEER_SEQUENCE];
@@ -979,7 +991,7 @@ const SettingsView = {
       const saved = localStorage.getItem('walton_mgmt_engineer_seq');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return this._filterRemovedEngineers(parsed);
       }
     } catch (e) {}
     return [...this.DEFAULT_ENGINEER_SEQUENCE];

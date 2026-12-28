@@ -59,6 +59,119 @@ const FirebaseSyncService = {
   },
 
   /**
+   * Check if Firebase DB instance is ready to queue writes/deletes
+   * (Firebase SDK automatically buffers writes while handshaking/reconnecting)
+   */
+  canWrite() {
+    return Boolean(this.db);
+  },
+
+  _getActiveTab() {
+    if (typeof window !== 'undefined' && window.appState) {
+      return window.appState.activeTab || window.appState.currentTab || (typeof App !== 'undefined' ? App.currentTab : '');
+    }
+    return (typeof App !== 'undefined' ? App.currentTab : '');
+  },
+
+  _isArchiveMonth(month) {
+    const m = String(month || '').toUpperCase().trim();
+    return m === 'SEP-2026' || m === 'OCT-2026' || m === 'NOV-2026';
+  },
+
+  _isRemovedEngineer(eng) {
+    if (!eng || typeof eng !== 'object') return true;
+    const idStr = String(eng.id || eng.emp_id || '').trim();
+    const nameStr = String(eng.name || '').trim().toLowerCase();
+    if (typeof REMOVED_ENGINEER_IDS !== 'undefined' && idStr && REMOVED_ENGINEER_IDS.has(idStr)) return true;
+    if (typeof REMOVED_ENGINEER_NAMES !== 'undefined' && nameStr && REMOVED_ENGINEER_NAMES.has(nameStr)) return true;
+    return false;
+  },
+
+  _applySyncedEngineers(remoteList, writeBackIfDirty = false) {
+    if (!Array.isArray(remoteList) || typeof MASTER_LISTS === 'undefined') return false;
+    const cleaned = [];
+    const seenIds = new Set();
+    let hadRemoved = false;
+
+    remoteList.forEach(remoteEng => {
+      if (!remoteEng || typeof remoteEng !== 'object') {
+        hadRemoved = true;
+        return;
+      }
+      if (this._isRemovedEngineer(remoteEng)) {
+        hadRemoved = true;
+        return;
+      }
+      const idStr = String(remoteEng.id || remoteEng.emp_id || '').trim();
+      if (!idStr || seenIds.has(idStr)) return;
+      seenIds.add(idStr);
+
+      const local = (MASTER_LISTS.ENGINEERS || []).find(e => String(e.id) === idStr);
+      const merged = local ? { ...local, ...remoteEng, id: idStr } : { ...remoteEng, id: idStr };
+      if (local) {
+        if (!remoteEng.tms_password && local.tms_password) merged.tms_password = local.tms_password;
+        if (!remoteEng.access_pin && local.access_pin) merged.access_pin = local.access_pin;
+        if (!remoteEng.name && local.name) merged.name = local.name;
+        if (!remoteEng.fullName && local.fullName) merged.fullName = local.fullName;
+        if (!remoteEng.display && local.display) merged.display = local.display;
+        if (!remoteEng.email && local.email) merged.email = local.email;
+      }
+      cleaned.push(merged);
+    });
+
+    if (cleaned.length === 0) return false;
+
+    const prevJson = JSON.stringify(MASTER_LISTS.ENGINEERS || []);
+    const nextJson = JSON.stringify(cleaned);
+    const changed = prevJson !== nextJson;
+
+    MASTER_LISTS.ENGINEERS = cleaned;
+    try {
+      localStorage.setItem("walton_pd_master_engineers_v2", nextJson);
+    } catch (e) {}
+
+    if (writeBackIfDirty && hadRemoved && this.db) {
+      this.db.ref('walton_monthly_report/master_engineers').set(cleaned).catch(() => {});
+    }
+
+    if (changed) {
+      const tab = this._getActiveTab();
+      if (tab === 'settings' && typeof SettingsView !== 'undefined' && SettingsView.render) {
+        SettingsView.render();
+      } else if (tab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.render) {
+        MonthlyInputView.render();
+      } else if (tab === 'monthly-report' && typeof MonthlyReportView !== 'undefined' && MonthlyReportView.render) {
+        this._debouncedReportRender();
+      } else if (tab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
+        if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
+      }
+    }
+    return changed;
+  },
+
+  _reportSyncTimer: null,
+  _debouncedReportRender() {
+    if (this._reportSyncTimer) clearTimeout(this._reportSyncTimer);
+    this._reportSyncTimer = setTimeout(() => {
+      this._reportSyncTimer = null;
+      if (typeof MonthlyReportView !== 'undefined' && MonthlyReportView.render) {
+        MonthlyReportView.render();
+      }
+    }, 150);
+  },
+
+  _inputSyncTimer: null,
+  _debouncedInputRender() {
+    if (this._inputSyncTimer) clearTimeout(this._inputSyncTimer);
+    this._inputSyncTimer = setTimeout(() => {
+      this._inputSyncTimer = null;
+      if (typeof MonthlyInputView !== 'undefined' && MonthlyInputView.render) {
+        MonthlyInputView.render();
+      }
+    }, 150);
+  },
+
+  /**
    * Initialize Firebase Engine
    */
   init(forceReinit = false) {
@@ -197,20 +310,22 @@ const FirebaseSyncService = {
             continue;
           }
 
-          // 🛡️ STRICT REJECTION: Blacklisted engineers (Mahmud 51020, etc.) must NEVER enter!
-          const assStr = String(t.assignee || t.engineer || '');
-          let isBlacklistedEng = false;
-          if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
-            for (const rId of REMOVED_ENGINEER_IDS) {
-              if (assStr.includes(rId)) { isBlacklistedEng = true; break; }
+          // 🛡️ STRICT REJECTION: Blacklisted engineers (Mahmud 51020, Anam 52800, etc.) must NEVER enter active months!
+          if (!this._isArchiveMonth(normMonth)) {
+            const assStr = String(t.assignee || t.engineer || '');
+            let isBlacklistedEng = false;
+            if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
+              for (const rId of REMOVED_ENGINEER_IDS) {
+                if (assStr.includes(rId)) { isBlacklistedEng = true; break; }
+              }
             }
-          }
-          if (isBlacklistedEng) {
-            console.warn(`🛡️ Firebase task ${t.task_id} (${assStr}) belongs to blacklisted engineer! Purging from cloud...`);
-            this.db.ref(`walton_monthly_report/workbooks/${normMonth}/tasks/${t.task_id}`).remove().catch(() => {});
-            this.db.ref(`walton_monthly_report/deleted_task_ids/${t.task_id}`).set(Date.now()).catch(() => {});
-            deletedSet.add(t.task_id);
-            continue;
+            if (isBlacklistedEng) {
+              console.warn(`🛡️ Firebase task ${t.task_id} (${assStr}) belongs to blacklisted engineer! Purging from cloud...`);
+              this.db.ref(`walton_monthly_report/workbooks/${normMonth}/tasks/${t.task_id}`).remove().catch(() => {});
+              this.db.ref(`walton_monthly_report/deleted_task_ids/${t.task_id}`).set(Date.now()).catch(() => {});
+              deletedSet.add(t.task_id);
+              continue;
+            }
           }
 
           // Purge empty placeholder tasks only
@@ -369,10 +484,9 @@ const FirebaseSyncService = {
       this._initialHydrationDone = true;
     });
 
-    // 1. child_added: Another user created a new task row (skip initial batch already processed by hydrateMonth)
+    // 1. child_added: Another user created a new task row
+    // Never drop events during initial hydration; _handleRemoteTaskAdded deduplicates safely.
     this._monthRef.on('child_added', (snapshot) => {
-      if (!this._initialHydrationDone) return;
-
       const task = snapshot.val();
       if (!task || typeof task !== 'object') return;
       if (!task.task_id) task.task_id = snapshot.key;
@@ -382,14 +496,16 @@ const FirebaseSyncService = {
         task.supervisor = 'Kamrul (44819)';
       }
 
-      // 🛡️ STRICT REJECTION: Blacklisted engineers (Mahmud 51020, etc.) must NEVER enter!
-      const assStr = String(task.assignee || task.engineer || '');
-      if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
-        for (const rId of REMOVED_ENGINEER_IDS) {
-          if (assStr.includes(rId)) {
-            this.db.ref(`walton_monthly_report/workbooks/${normMonth}/tasks/${task.task_id}`).remove().catch(() => {});
-            this.db.ref(`walton_monthly_report/deleted_task_ids/${task.task_id}`).set(Date.now()).catch(() => {});
-            return;
+      // 🛡️ STRICT REJECTION: Blacklisted engineers (Mahmud 51020, Anam 52800, etc.) must NEVER enter active months!
+      if (!this._isArchiveMonth(normMonth)) {
+        const assStr = String(task.assignee || task.engineer || '');
+        if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
+          for (const rId of REMOVED_ENGINEER_IDS) {
+            if (assStr.includes(rId)) {
+              this.db.ref(`walton_monthly_report/workbooks/${normMonth}/tasks/${task.task_id}`).remove().catch(() => {});
+              this.db.ref(`walton_monthly_report/deleted_task_ids/${task.task_id}`).set(Date.now()).catch(() => {});
+              return;
+            }
           }
         }
       }
@@ -441,12 +557,25 @@ const FirebaseSyncService = {
 
         if (window.appState && window.appState.workbookMgr) {
           const wbMgr = window.appState.workbookMgr;
-          const activeMonth = wbMgr.activeMonth || 'DEC-2026';
-          const tasks = wbMgr.getTasksForMonth(activeMonth);
-          const found = tasks.some(t => t.task_id === deletedId);
-          if (found) {
-            this._handleRemoteTaskRemoved(activeMonth, deletedId);
+          const candidateMonths = new Set(Object.keys(wbMgr.workbooks || {}));
+          if (wbMgr.activeMonth) candidateMonths.add(wbMgr.activeMonth);
+          if (typeof MonthlyInputView !== 'undefined' && MonthlyInputView.selectedMonth) {
+            candidateMonths.add(MonthlyInputView.selectedMonth);
           }
+          if (typeof MonthlyReportView !== 'undefined' && MonthlyReportView.selectedMonth) {
+            candidateMonths.add(MonthlyReportView.selectedMonth);
+          }
+          const prefixMatch = String(deletedId).match(/^([A-Z]{3}-\d{4})-/i);
+          if (prefixMatch) candidateMonths.add(prefixMatch[1].toUpperCase());
+
+          candidateMonths.forEach(m => {
+            const tasks = wbMgr.workbooks[m] || [];
+            if (tasks.some(t => t && t.task_id === deletedId)) {
+              this._handleRemoteTaskRemoved(m, deletedId);
+            } else if (prefixMatch && m === prefixMatch[1].toUpperCase()) {
+              this._evictSlideFromCache(m, deletedId);
+            }
+          });
         }
       });
     }
@@ -457,25 +586,7 @@ const FirebaseSyncService = {
       this.db.ref('walton_monthly_report/master_engineers').on('value', (snapshot) => {
         const val = snapshot.val();
         if (Array.isArray(val) && val.length > 0 && typeof MASTER_LISTS !== 'undefined') {
-          val.forEach(remoteEng => {
-            const local = MASTER_LISTS.ENGINEERS.find(e => String(e.id) === String(remoteEng.id));
-            if (local) {
-              if (remoteEng.tms_password) local.tms_password = remoteEng.tms_password;
-              if (remoteEng.access_pin) local.access_pin = remoteEng.access_pin;
-              if (remoteEng.name) local.name = remoteEng.name;
-              if (remoteEng.fullName) local.fullName = remoteEng.fullName;
-              if (remoteEng.display) local.display = remoteEng.display;
-              if (remoteEng.email) local.email = remoteEng.email;
-            } else {
-              MASTER_LISTS.ENGINEERS.push(remoteEng);
-            }
-          });
-          try {
-            localStorage.setItem("walton_pd_master_engineers_v2", JSON.stringify(MASTER_LISTS.ENGINEERS));
-          } catch (e) {}
-          if (window.appState && window.appState.activeTab === 'settings' && typeof SettingsView !== 'undefined' && SettingsView.render) {
-            SettingsView.render();
-          }
+          this._applySyncedEngineers(val, true);
         }
       });
     }
@@ -782,20 +893,7 @@ const FirebaseSyncService = {
       const engSnap = await this.db.ref('walton_monthly_report/master_engineers').once('value');
       const remoteEngs = engSnap.val();
       if (Array.isArray(remoteEngs) && remoteEngs.length > 0 && typeof MASTER_LISTS !== 'undefined') {
-        remoteEngs.forEach(remoteEng => {
-          const local = MASTER_LISTS.ENGINEERS.find(e => String(e.id) === String(remoteEng.id));
-          if (local) {
-            if (remoteEng.tms_password) local.tms_password = remoteEng.tms_password;
-            if (remoteEng.access_pin) local.access_pin = remoteEng.access_pin;
-            if (remoteEng.name) local.name = remoteEng.name;
-            if (remoteEng.fullName) local.fullName = remoteEng.fullName;
-            if (remoteEng.display) local.display = remoteEng.display;
-            if (remoteEng.email) local.email = remoteEng.email;
-          } else {
-            MASTER_LISTS.ENGINEERS.push(remoteEng);
-          }
-        });
-        localStorage.setItem("walton_pd_master_engineers_v2", JSON.stringify(MASTER_LISTS.ENGINEERS));
+        this._applySyncedEngineers(remoteEngs, true);
       }
 
       // 2. Supervisors
@@ -861,6 +959,23 @@ const FirebaseSyncService = {
     }, 300);
   },
 
+  _evictSlideFromCache(month, taskId) {
+    try {
+      const cacheKey = `walton_pd_active_slides_${month}`;
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const sList = JSON.parse(raw);
+        if (Array.isArray(sList)) {
+          const cleanTid = String(taskId).toLowerCase();
+          const next = sList.filter(s => s && s.task_id !== taskId && String(s.task_id).toLowerCase() !== cleanTid);
+          if (next.length !== sList.length) {
+            localStorage.setItem(cacheKey, JSON.stringify(next));
+          }
+        }
+      }
+    } catch (e) {}
+  },
+
   /**
    * Handle remote task added
    */
@@ -878,20 +993,24 @@ const FirebaseSyncService = {
     }
     if (deletedSet.has(task.task_id)) {
       console.warn(`🛡️ Firebase child_added rejected tombstoned task: ${task.task_id}`);
-      this.db.ref(`walton_monthly_report/workbooks/${month}/tasks/${task.task_id}`).remove().catch(() => {});
+      if (this.db) {
+        this.db.ref(`walton_monthly_report/workbooks/${month}/tasks/${task.task_id}`).remove().catch(() => {});
+      }
       return;
     }
 
-    // 🛡️ STRICT REJECTION: Blacklisted engineers (Mahmud 51020, etc.) must NEVER enter!
-    const assStr = String(task.assignee || task.engineer || '');
-    if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
-      for (const rId of REMOVED_ENGINEER_IDS) {
-        if (assStr.includes(rId)) {
-          if (this.db) {
-            this.db.ref(`walton_monthly_report/workbooks/${month}/tasks/${task.task_id}`).remove().catch(() => {});
-            this.db.ref(`walton_monthly_report/deleted_task_ids/${task.task_id}`).set(Date.now()).catch(() => {});
+    // 🛡️ STRICT REJECTION: Blacklisted engineers (Mahmud 51020, Anam 52800, etc.) must NEVER enter active months!
+    if (!this._isArchiveMonth(month)) {
+      const assStr = String(task.assignee || task.engineer || '');
+      if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
+        for (const rId of REMOVED_ENGINEER_IDS) {
+          if (assStr.includes(rId)) {
+            if (this.db) {
+              this.db.ref(`walton_monthly_report/workbooks/${month}/tasks/${task.task_id}`).remove().catch(() => {});
+              this.db.ref(`walton_monthly_report/deleted_task_ids/${task.task_id}`).set(Date.now()).catch(() => {});
+            }
+            return;
           }
-          return;
         }
       }
     }
@@ -922,10 +1041,27 @@ const FirebaseSyncService = {
     wbMgr.workbooks[month].push(task);
     this._debouncedSaveWb();
 
-    // If currently viewing Monthly Input, append row smoothly into DOM
-    if (window.appState.activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined') {
+    // Ensure Monthly Report picks up the new task on next render
+    this._evictSlideFromCache(month, task.task_id);
+
+    const activeTab = this._getActiveTab();
+
+    // If currently viewing Monthly Input for this month, update DOM immediately
+    if (activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.selectedMonth === month) {
+      const hasActiveFilter = Boolean(
+        MonthlyInputView.filterEngineer ||
+        MonthlyInputView.searchQuery ||
+        MonthlyInputView.filterCategory ||
+        MonthlyInputView.filterSupervisor ||
+        MonthlyInputView.filterAssigneeDropdown ||
+        MonthlyInputView.filterReport
+      );
       const tbody = document.getElementById('monthly-input-tbody');
-      if (tbody && !tbody.querySelector('td[colspan]')) {
+      const hasRealRows = Boolean(tbody && tbody.querySelector('tr[id^="task-row-"]'));
+
+      if (hasActiveFilter || !tbody || !hasRealRows || !this._initialHydrationDone) {
+        this._debouncedInputRender();
+      } else if (!document.getElementById(`task-row-${task.task_id}`)) {
         const engineers = (typeof MasterDataManager !== 'undefined' && MasterDataManager.getEngineers) ? MasterDataManager.getEngineers() : [];
         const supervisors = (typeof MasterDataManager !== 'undefined' && MasterDataManager.getSupervisors) ? MasterDataManager.getSupervisors() : [];
         const categories = (typeof MasterDataManager !== 'undefined') ? MasterDataManager.getCategories() : [];
@@ -944,13 +1080,19 @@ const FirebaseSyncService = {
         if (typeof MonthlyInputView.updateEngineerSummary === 'function') {
           MonthlyInputView.updateEngineerSummary();
         }
+        if (typeof MonthlyInputView.updateRankingTable === 'function') {
+          MonthlyInputView.updateRankingTable();
+        }
         const counter = document.getElementById('total-rows-counter');
         if (counter) counter.innerHTML = `Total ${allTasks.length} rows &bull; ⚡ Real-Time Instant Sync Active`;
-      } else {
-        MonthlyInputView.render();
       }
     }
-    if (window.appState && window.appState.activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
+
+    if (activeTab === 'monthly-report' && typeof MonthlyReportView !== 'undefined' && MonthlyReportView.selectedMonth === month) {
+      this._debouncedReportRender();
+    }
+
+    if (activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
       if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
     }
   },
@@ -985,8 +1127,8 @@ const FirebaseSyncService = {
     const idx = tasks.findIndex(t => t.task_id === task.task_id);
     if (idx === -1) {
       if (deletedSet.has(task.task_id)) return;
-      tasks.push(task);
-      wbMgr.save();
+      // Delegate to _handleRemoteTaskAdded so rows created empty and then named render instantly in DOM!
+      this._handleRemoteTaskAdded(month, task);
       return;
     }
 
@@ -1020,14 +1162,15 @@ const FirebaseSyncService = {
       }
 
       // TEXT IMMUTABILITY & PROTECTION:
-      // If user modified text (slide studio or input table) and local edit timestamp is >= remote edit timestamp, keep local!
+      // Keep local edits if local timestamp is strictly newer, or within a brief 3s debounce window
+      // when remote doesn't carry a newer timestamp.
       if (k === 'task_name' || k === 'task_details' || k === 'category' || k === 'assignee' || k === 'engineer' || k === 'description' || k === 'impact') {
         const localEditTime = localTask._lastTextEditTime || localTask._lastFieldEditTime || (localTask.last_updated ? new Date(localTask.last_updated).getTime() : 0);
         const remoteEditTime = task._lastTextEditTime || task._lastFieldEditTime || (task.last_updated ? new Date(task.last_updated).getTime() : 0);
-        if (localTask.user_edited && localEditTime >= remoteEditTime) {
+        if (localTask.user_edited && localEditTime > remoteEditTime) {
           continue;
         }
-        if (localTask._lastFieldEditTime && (Date.now() - localTask._lastFieldEditTime < 60000)) {
+        if (localTask._lastFieldEditTime && (Date.now() - localTask._lastFieldEditTime < 3000) && remoteEditTime <= localEditTime) {
           continue;
         }
       }
@@ -1325,6 +1468,30 @@ const FirebaseSyncService = {
 
       // 9. Photo real-time cross-device sync (Adds and deletes on all PCs immediately!)
       else if (field === 'photo_1' || field === 'photo_2' || field === 'before_photo' || field === 'after_photo' || field === 'photo' || field === 'clear_photos' || field === '_explicitUserPhotoDeleteTime' || field === '_lastPhotoDeleteTime') {
+        let isLocalTombstoned = false;
+        let tombstoneSlot = 'all';
+        let tombstoneTime = 0;
+        try {
+          const delMap = JSON.parse(localStorage.getItem('walton_deleted_photo_tasks') || '{}');
+          const cleanTId = String(taskId).toLowerCase();
+          const pParts = cleanTId.split('-');
+          const pfx = pParts.length >= 3 ? `${pParts[0]}-${pParts[1]}-${pParts[2]}` : cleanTId;
+          const tb = delMap[taskId] || delMap[cleanTId] || delMap[pfx];
+          if (tb) {
+            isLocalTombstoned = true;
+            tombstoneSlot = tb.slot || 'all';
+            tombstoneTime = tb.timestamp || tb.time || 0;
+          }
+        } catch (e) {}
+
+        const remotePhotoEditTime = task._lastPhotoEditTime || 0;
+        const localPhotoDeleteTime = localTask._lastPhotoDeleteTime || localTask._explicitUserPhotoDeleteTime || tombstoneTime;
+        const remotePhotoDeleteTime = task._lastPhotoDeleteTime || task._explicitUserPhotoDeleteTime || 0;
+        const localPhotoDeletedBefore = Boolean(localTask._photoDeleted_before || (isLocalTombstoned && (tombstoneSlot === 'all' || tombstoneSlot === 'before_photo' || tombstoneSlot === 'photo_1')));
+        const localPhotoDeletedAfter = Boolean(localTask._photoDeleted_after || (isLocalTombstoned && (tombstoneSlot === 'all' || tombstoneSlot === 'after_photo' || tombstoneSlot === 'photo_2')));
+        const isRemotePhotoWinning = remotePhotoEditTime > localPhotoDeleteTime;
+        const isRemoteExplicitlyDeleted = Boolean(task.clear_photos || (remotePhotoDeleteTime > 0 && remotePhotoDeleteTime >= remotePhotoEditTime));
+
         const val = task[field] || task.photo_2 || task.after_photo || task.photo;
         const slot = (field === 'photo_1' || field === 'before_photo') ? 'before_photo' : 'after_photo';
         const isLocallyDeletedForSlot = (slot === 'before_photo' ? localPhotoDeletedBefore : localPhotoDeletedAfter);
@@ -1410,7 +1577,14 @@ const FirebaseSyncService = {
     if (typeof MonthlyInputView !== 'undefined' && MonthlyInputView.updateEngineerSummary) {
       MonthlyInputView.updateEngineerSummary();
     }
-    if (window.appState && window.appState.activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
+    const activeTabAfterChange = this._getActiveTab();
+    if (activeTabAfterChange === 'monthly-report' && typeof MonthlyReportView !== 'undefined' && MonthlyReportView.selectedMonth === month) {
+      const reportDirty = changedKeys.some(k => ['task_name', 'task_details', 'category', 'assignee', 'engineer', 'include_in_report', 'description', 'impact'].includes(k));
+      if (reportDirty) {
+        this._debouncedReportRender();
+      }
+    }
+    if (activeTabAfterChange === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
       if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
     }
   },
@@ -1440,8 +1614,11 @@ const FirebaseSyncService = {
     if (!window.appState || !window.appState.workbookMgr) return;
     const wbMgr = window.appState.workbookMgr;
     const tasks = wbMgr.workbooks[month] || [];
-    wbMgr.workbooks[month] = tasks.filter(t => t.task_id !== taskId);
-    wbMgr.save();
+    const hadTask = tasks.some(t => t && t.task_id === taskId);
+    wbMgr.workbooks[month] = tasks.filter(t => t && t.task_id !== taskId);
+    if (hadTask) {
+      wbMgr.save();
+    }
 
     // Record tombstone locally
     try {
@@ -1452,6 +1629,13 @@ const FirebaseSyncService = {
         localStorage.setItem('walton_deleted_task_ids', JSON.stringify(deleted));
       }
     } catch (e) {}
+
+    // Evict deleted task from Monthly Report active slides cache
+    this._evictSlideFromCache(month, taskId);
+
+    const activeTab = this._getActiveTab();
+    const isInputMonth = activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.selectedMonth === month;
+    const isReportMonth = activeTab === 'monthly-report' && typeof MonthlyReportView !== 'undefined' && MonthlyReportView.selectedMonth === month;
 
     // Remove row from DOM with smooth fade-out
     const tr = document.getElementById(`task-row-${taskId}`);
@@ -1467,18 +1651,31 @@ const FirebaseSyncService = {
           if (typeof MonthlyInputView.updateEngineerSummary === 'function') MonthlyInputView.updateEngineerSummary();
           if (typeof MonthlyInputView.updateRankingTable === 'function') MonthlyInputView.updateRankingTable();
           const rem = wbMgr.getTasksForMonth(month);
-          if (!rem || rem.length === 0) {
+          const tbody = document.getElementById('monthly-input-tbody');
+          const remainingRows = tbody ? tbody.querySelectorAll('tr[id^="task-row-"]').length : 0;
+          if (!rem || rem.length === 0 || remainingRows === 0) {
             if (typeof MonthlyInputView.render === 'function') MonthlyInputView.render();
           }
         }
-        if (window.appState && window.appState.activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
-          if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
-        }
       }, 250);
-    } else {
-      if (window.appState && window.appState.activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
-        if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
+    } else if (isInputMonth && typeof MonthlyInputView !== 'undefined') {
+      // Deleted row may have been filtered out — still refresh counters, summary, and ranking!
+      if (typeof MonthlyInputView.updateEngineerSummary === 'function') MonthlyInputView.updateEngineerSummary();
+      if (typeof MonthlyInputView.updateRankingTable === 'function') MonthlyInputView.updateRankingTable();
+      const rem = wbMgr.getTasksForMonth(month);
+      if (!rem || rem.length === 0) {
+        if (typeof MonthlyInputView.render === 'function') MonthlyInputView.render();
       }
+    }
+
+    if (isReportMonth) {
+      const cardEl = document.getElementById(`slide-card-${taskId}`);
+      if (cardEl) cardEl.remove();
+      this._debouncedReportRender();
+    }
+
+    if (activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
+      if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
     }
   },
 
@@ -1497,7 +1694,7 @@ const FirebaseSyncService = {
    * Send instant cell update to Firebase Realtime Highway (~15-30ms)
    */
   async updateCell(month, taskId, field, value) {
-    if (!this.isConnected() || !taskId) return false;
+    if (!this.canWrite() || !taskId) return false;
 
     // 🛡️ CRITICAL GUARD: Never resurrect tombstoned tasks via cell updates
     try {
@@ -1548,7 +1745,7 @@ const FirebaseSyncService = {
    * Send full task create or update to Firebase
    */
   async pushTask(month, task) {
-    if (!this.isConnected() || !task || !task.task_id) return false;
+    if (!this.canWrite() || !task || !task.task_id) return false;
 
     // 🛡️ CRITICAL GUARD: Never push a task that is tombstoned!
     try {
@@ -1577,7 +1774,7 @@ const FirebaseSyncService = {
    * Fast batch push of multiple tasks to Firebase using multi-path atomic update
    */
   async pushTasksBatch(month, taskArray = []) {
-    if (!this.isConnected() || !Array.isArray(taskArray) || taskArray.length === 0) return false;
+    if (!this.canWrite() || !Array.isArray(taskArray) || taskArray.length === 0) return false;
     const normMonth = (window.appState && window.appState.workbookMgr)
       ? window.appState.workbookMgr.normalizeMonth(month)
       : month;
@@ -1630,7 +1827,7 @@ const FirebaseSyncService = {
       }
     } catch (e) {}
 
-    if (!this.isConnected()) return false;
+    if (!this.canWrite()) return false;
     const normMonth = (window.appState && window.appState.workbookMgr)
       ? window.appState.workbookMgr.normalizeMonth(month)
       : month;
@@ -1667,7 +1864,7 @@ const FirebaseSyncService = {
       localStorage.setItem('walton_deleted_task_ids', JSON.stringify(deleted));
     } catch (e) {}
 
-    if (!this.isConnected()) return false;
+    if (!this.canWrite()) return false;
     const normMonth = (window.appState && window.appState.workbookMgr)
       ? window.appState.workbookMgr.normalizeMonth(month)
       : month;
@@ -1751,7 +1948,7 @@ const FirebaseSyncService = {
 
   // Real-time Strategic Projects Sync (Multi-PC)
   broadcastProjectUpdate(projects) {
-    if (!this.isConnected() || !this.db) return;
+    if (!this.canWrite()) return;
     try {
       let toSend = Array.isArray(projects) ? projects : (projects && typeof projects === 'object' ? Object.values(projects) : []);
       let deletedMap = {};
@@ -1770,7 +1967,7 @@ const FirebaseSyncService = {
 
   // Real-time Cost Savings Sync (Multi-PC)
   broadcastCostSavingsUpdate(entries) {
-    if (!this.isConnected() || !this.db) return;
+    if (!this.canWrite()) return;
     try {
       this.db.ref('walton_monthly_report/engineer_cost_savings').set(entries);
       console.log("🔥 Engineer cost savings broadcasted to Firebase Realtime Database!");
@@ -1781,7 +1978,7 @@ const FirebaseSyncService = {
 
   // Real-time Cost Savings Tracker Sync (12 months values across PCs)
   broadcastCostTrackerUpdate(savings) {
-    if (!this.isConnected() || !this.db) return;
+    if (!this.canWrite()) return;
     try {
       this.db.ref('walton_monthly_report/cost_savings_tracker').set(savings);
       console.log("🔥 Monthly cost savings tracker broadcasted to Firebase!");

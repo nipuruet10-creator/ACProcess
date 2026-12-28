@@ -53,7 +53,7 @@ const HTMLReportGenerator = {
       sequenceMode = localStorage.getItem('walton_task_sequence_mode') || 'category';
     }
 
-    let engineerSeq = ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Anam'];
+    let engineerSeq = ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Jowel'];
     if (typeof SettingsView !== 'undefined' && SettingsView.getMonthlyEngineerSequence) {
       try { engineerSeq = SettingsView.getMonthlyEngineerSequence(); } catch(e) {}
     } else if (typeof localStorage !== 'undefined') {

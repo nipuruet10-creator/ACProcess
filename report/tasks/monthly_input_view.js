@@ -338,21 +338,11 @@ const MonthlyInputView = {
 
       window.appState.workbookMgr.updateTask(this.selectedMonth, taskId, patch);
 
-      // Ultra-Fast Real-time Firebase Sync (Sub-30ms Instant Highway)
-      if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
-        FirebaseSyncService.updateCell(this.selectedMonth, taskId, field, cleanVal);
-        FirebaseSyncService.updateCell(this.selectedMonth, taskId, '_lastTextEditTime', now);
-        FirebaseSyncService.updateCell(this.selectedMonth, taskId, 'user_edited', true);
-        if (field === 'points') {
-          FirebaseSyncService.updateCell(this.selectedMonth, taskId, 'hod_point_set_at', now);
-          FirebaseSyncService.updateCell(this.selectedMonth, taskId, 'hod_point_locked', true);
-        }
-        if (field === 'assignee' || field === 'engineer' || field === 'concern_engineer') {
-          FirebaseSyncService.updateCell(this.selectedMonth, taskId, 'assignee', cleanVal);
-          FirebaseSyncService.updateCell(this.selectedMonth, taskId, 'engineer', cleanVal);
-        }
+      // Ultra-Fast Real-time Firebase Sync (single atomic push so peer PCs stay consistent)
+      if (typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
         const fullTask = window.appState.workbookMgr.getTask(this.selectedMonth, taskId);
-        if (fullTask) {
+        if (fullTask && fullTask.task_name && fullTask.task_name.trim()) {
+          delete fullTask._isLocalDraft;
           FirebaseSyncService.pushTask(this.selectedMonth, fullTask);
         }
       }
@@ -429,11 +419,17 @@ const MonthlyInputView = {
       const debounceKey = `${taskId}:${field}`;
       clearTimeout(this._inputDebounceTimers[debounceKey]);
       this._inputDebounceTimers[debounceKey] = setTimeout(() => {
-        if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
-          const sendVal = (field === 'points' && task) ? task[field] : value;
-          FirebaseSyncService.updateCell(month, taskId, field, sendVal);
-          FirebaseSyncService.updateCell(month, taskId, '_lastTextEditTime', now);
-          FirebaseSyncService.updateCell(month, taskId, 'user_edited', true);
+        const canSync = typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected());
+        if (canSync && task && task.task_name && task.task_name.trim()) {
+          if (task._isLocalDraft) {
+            delete task._isLocalDraft;
+            FirebaseSyncService.pushTask(month, task);
+          } else {
+            const sendVal = (field === 'points') ? task[field] : value;
+            FirebaseSyncService.updateCell(month, taskId, field, sendVal);
+            FirebaseSyncService.updateCell(month, taskId, '_lastTextEditTime', now);
+            FirebaseSyncService.updateCell(month, taskId, 'user_edited', true);
+          }
         }
         if (field === 'points') {
           if (typeof this.updateRankingTable === 'function') this.updateRankingTable();
@@ -540,9 +536,9 @@ const MonthlyInputView = {
       photoManager.removePhoto(newTask.task_id, 'after_photo');
     }
 
-    // Instant Real-time Firebase Broadcast
-    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected() && newTask) {
-      FirebaseSyncService.pushTask(this.selectedMonth, newTask);
+    // Do NOT push empty blank drafts yet; pushTask fires atomically as soon as user enters a task name
+    if (newTask) {
+      newTask._isLocalDraft = true;
     }
 
     // Asynchronously synchronize in background without full page reload

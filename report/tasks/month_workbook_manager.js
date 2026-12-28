@@ -234,14 +234,17 @@ class MonthWorkbookManager {
     keys.forEach(k => {
       const norm = this.normalizeMonth(k);
       if (Array.isArray(this.workbooks[k])) {
-        // Filter out tombstoned deleted tasks and blacklisted engineers (Mahmud 51020, etc.)
+        // Filter out tombstoned deleted tasks and blacklisted engineers on active months (preserve archived months)
+        const isArchiveM = (k === 'SEP-2026' || k === 'OCT-2026' || k === 'NOV-2026');
         this.workbooks[k] = this.workbooks[k].filter(t => {
           if (!t || !t.task_id) return false;
           if (deletedSet.has(t.task_id)) return false;
-          const ass = String(t.assignee || t.engineer || '');
-          if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
-            for (const rId of REMOVED_ENGINEER_IDS) {
-              if (ass.includes(rId)) return false;
+          if (!isArchiveM) {
+            const ass = String(t.assignee || t.engineer || '');
+            if (typeof REMOVED_ENGINEER_IDS !== 'undefined') {
+              for (const rId of REMOVED_ENGINEER_IDS) {
+                if (ass.includes(rId)) return false;
+              }
             }
           }
           return true;
@@ -860,7 +863,8 @@ class MonthWorkbookManager {
 
     this.workbooks[m].push(newTask);
     this.save();
-    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
+    if (newTask.task_name && newTask.task_name.trim().length > 0 && typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
+      delete newTask._isLocalDraft;
       FirebaseSyncService.pushTask(m, newTask);
     }
     if (typeof GoogleSheetsSync !== 'undefined' && GoogleSheetsSync.pushTask) {
@@ -989,11 +993,14 @@ class MonthWorkbookManager {
     this.save();
 
     // Broadcast batch to Firebase RTDB in background
-    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
-      if (typeof FirebaseSyncService.pushTasksBatch === 'function') {
-        FirebaseSyncService.pushTasksBatch(m, createdTasks).catch(console.warn);
-      } else {
-        createdTasks.forEach(tk => FirebaseSyncService.pushTask(m, tk));
+    if (typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
+      const namedTasks = createdTasks.filter(tk => tk && tk.task_name && tk.task_name.trim().length > 0);
+      if (namedTasks.length > 0) {
+        if (typeof FirebaseSyncService.pushTasksBatch === 'function') {
+          FirebaseSyncService.pushTasksBatch(m, namedTasks).catch(console.warn);
+        } else {
+          namedTasks.forEach(tk => FirebaseSyncService.pushTask(m, tk));
+        }
       }
     }
 
@@ -1105,7 +1112,7 @@ class MonthWorkbookManager {
 
     tasks[idx] = updated;
     this.save();
-    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
+    if (updated.task_name && updated.task_name.trim().length > 0 && typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
       FirebaseSyncService.pushTask(m, updated);
     }
     if (typeof GoogleSheetsSync !== 'undefined' && GoogleSheetsSync.pushTask) {

@@ -244,8 +244,8 @@ const TmsSyncService = {
     const escape = (str) => (typeof HELPERS !== 'undefined' && HELPERS.escapeHtml) ? HELPERS.escapeHtml(str) : String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     // Requirement 2C: "Jar password milbe na, tar jonno password option rakhio. baki gulo dio."
-    // Open password drawer by default only if password failed before, or if engineer is Anam (52800), or if password is non-default
-    const needsPasswordPrompt = (empId === '52800' || currentPass !== 'Sep@2026' || (typeof localStorage !== 'undefined' && localStorage.getItem('walton_tms_failed_pwd_' + empId) === 'true'));
+    // Open password drawer by default only if password failed before or if password is non-default
+    const needsPasswordPrompt = (currentPass !== 'Sep@2026' || (typeof localStorage !== 'undefined' && localStorage.getItem('walton_tms_failed_pwd_' + empId) === 'true'));
 
     container.innerHTML = `
       <div class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md font-sans animate-in fade-in duration-150">

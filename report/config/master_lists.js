@@ -13,7 +13,6 @@ const DEFAULT_ENGINEERS = [
   { id: "58102", name: "Abdullah", fullName: "Engr. Abdullah Jashim", display: "Abdullah (58102)", email: "abdullah58102@waltonbd.com", tms_password: "Sep@2026", access_pin: "AJ#58102" },
   { id: "58279", name: "Emon", fullName: "Engr. Yousof Ahmed Emon", display: "Emon (58279)", email: "emon58279@waltonbd.com", tms_password: "Sep@2026", access_pin: "EM#58279" },
   { id: "56880", name: "Hashmi", fullName: "Engr. Abuzar Hashmi", display: "Hashmi (56880)", email: "hashmi56880@waltonbd.com", tms_password: "sep@2026", access_pin: "HS#56880" },
-  { id: "52800", name: "Anam", fullName: "Engr. Md. Rafiul Anam", display: "Anam (52800)", email: "mdrafiulanam@gmail.com", tms_password: "Sep@26", access_pin: "AN#52800" },
   { id: "7686", name: "Jowel", fullName: "Engr. Jowel", display: "Jowel (7686)", email: "jowel7686@waltonbd.com", tms_password: "Sep@2026", access_pin: "JW#7686" },
   { id: "54636", name: "Pear", fullName: "Engr. Md. Pearul Islam", display: "Pear (54636)", email: "pear54636@waltonbd.com", tms_password: "Walton@9", access_pin: "PR#54636" }
 ];
@@ -31,8 +30,8 @@ const DEFAULT_CATEGORIES = [
   "Major Development - Chemicals"
 ];
 
-const REMOVED_ENGINEER_IDS = new Set(["28117", "37486", "40121", "39635", "46484", "51121", "2571", "44819", "51020"]);
-const REMOVED_ENGINEER_NAMES = new Set(["shishir", "rana", "mehedi", "shahria", "kasfia", "takvir", "nurul", "kamrul", "mahmud"]);
+const REMOVED_ENGINEER_IDS = new Set(["28117", "37486", "40121", "39635", "46484", "51121", "2571", "44819", "51020", "52800"]);
+const REMOVED_ENGINEER_NAMES = new Set(["shishir", "rana", "mehedi", "shahria", "kasfia", "takvir", "nurul", "kamrul", "mahmud", "anam"]);
 
 const ALL_VERIFIED_TASK_IDS = new Set(
   (typeof DEFAULT_SEP_2026_TASKS !== 'undefined' && Array.isArray(DEFAULT_SEP_2026_TASKS))

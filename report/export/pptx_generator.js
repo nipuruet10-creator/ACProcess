@@ -234,7 +234,7 @@ class PPTXGenerator {
       }
     });
 
-    // Engineer-sequenced Task Slides: Sazzad > Rafi > Faiyaz > Abdullah > Emon > Pear > Hashmi > Anam > Jowel
+    // Engineer-sequenced Task Slides: Sazzad > Rafi > Faiyaz > Abdullah > Emon > Pear > Hashmi > Jowel
     let sequenceMode = 'category';
     if (typeof SettingsView !== 'undefined' && SettingsView.getTaskSequenceMode) {
       try { sequenceMode = SettingsView.getTaskSequenceMode(); } catch(e) {}
@@ -242,7 +242,7 @@ class PPTXGenerator {
       sequenceMode = localStorage.getItem('walton_task_sequence_mode') || 'category';
     }
 
-    let engineerSeq = ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Anam', 'Jowel'];
+    let engineerSeq = ['Sazzad', 'Rafi', 'Faiyaz', 'Abdullah', 'Emon', 'Pear', 'Hashmi', 'Jowel'];
     if (typeof SettingsView !== 'undefined' && SettingsView.getMonthlyEngineerSequence) {
       try { engineerSeq = SettingsView.getMonthlyEngineerSequence(); } catch(e) {}
     } else if (typeof localStorage !== 'undefined') {
