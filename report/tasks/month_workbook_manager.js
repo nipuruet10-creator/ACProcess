@@ -22,7 +22,7 @@ class MonthWorkbookManager {
         const [yr, mNum] = def.split("-");
         const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
         const mIdx = parseInt(mNum, 10) - 1;
-        return `${monthNames[mIdx] || "NOV"}-${yr}`;
+        return `${monthNames[mIdx] || "DEC"}-${yr}`;
       }
       return def.toUpperCase();
     }
@@ -191,12 +191,12 @@ class MonthWorkbookManager {
       }
     }
 
-    // OCT-2026 archive & NOV-2026 active month initialized if missing (clean and blank for new entries)
-    if (!this.workbooks["OCT-2026"] || !Array.isArray(this.workbooks["OCT-2026"])) {
-      this.workbooks["OCT-2026"] = [];
-    }
+    // NOV-2026 archive & DEC-2026 active month initialized if missing (clean and blank for new entries)
     if (!this.workbooks["NOV-2026"] || !Array.isArray(this.workbooks["NOV-2026"])) {
       this.workbooks["NOV-2026"] = [];
+    }
+    if (!this.workbooks["DEC-2026"] || !Array.isArray(this.workbooks["DEC-2026"])) {
+      this.workbooks["DEC-2026"] = [];
     }
 
     this.deduplicateAllWorkbooks();
@@ -539,10 +539,13 @@ class MonthWorkbookManager {
     if (archive && this.workbooks[archive] && !list.includes(archive)) {
       list.push(archive);
     }
+    if (this.workbooks["DEC-2026"] && !list.includes("DEC-2026")) {
+      list.push("DEC-2026");
+    }
     if (this.workbooks["NOV-2026"] && !list.includes("NOV-2026")) {
       list.push("NOV-2026");
     }
-    if (this.workbooks["OCT-2026"] && !list.includes("OCT-2026")) {
+    if (!this.isMonthExpired("OCT-2026") && this.workbooks["OCT-2026"] && !list.includes("OCT-2026")) {
       list.push("OCT-2026");
     }
     if (!this.isMonthExpired("SEP-2026") && this.workbooks["SEP-2026"] && !list.includes("SEP-2026")) {
@@ -557,7 +560,7 @@ class MonthWorkbookManager {
         list.push(norm);
       }
     });
-    return list.length > 0 ? list : ["NOV-2026", "OCT-2026"];
+    return list.length > 0 ? list : ["DEC-2026", "NOV-2026"];
   }
 
   createMonth(monthCode) {
@@ -724,7 +727,7 @@ class MonthWorkbookManager {
       }
     }
     // 2. Try running month
-    const running = (typeof this.getRunningMonth === 'function') ? this.getRunningMonth() : 'NOV-2026';
+    const running = (typeof this.getRunningMonth === 'function') ? this.getRunningMonth() : 'DEC-2026';
     let found = this.getTask(running, taskId);
     if (found) return found;
 

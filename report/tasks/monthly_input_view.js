@@ -9,7 +9,7 @@
 const MonthlyInputView = {
   selectedMonth: (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth)
     ? MonthWorkbookManager.getActiveRunningMonth()
-    : "NOV-2026",
+    : "DEC-2026",
   filterEngineer: "",
   searchQuery: "",
   filterCategory: "",
@@ -1831,7 +1831,7 @@ const MonthlyInputView = {
   async deleteRowPhoto(taskId) {
     if (confirm(`Are you sure you want to delete photos for task ${taskId}?`)) {
       if (typeof photoManager !== 'undefined') {
-        const m = this.selectedMonth || (window.appState && window.appState.workbookMgr ? window.appState.workbookMgr.activeMonth : "NOV-2026");
+        const m = this.selectedMonth || (window.appState && window.appState.workbookMgr ? window.appState.workbookMgr.activeMonth : "DEC-2026");
         await photoManager.removePhoto(taskId, 'before_photo', m);
         await photoManager.removePhoto(taskId, 'after_photo', m);
         await photoManager.removePhoto(taskId, 'photo_1', m);

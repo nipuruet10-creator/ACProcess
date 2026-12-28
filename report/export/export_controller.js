@@ -16,7 +16,7 @@ const ExportController = {
     if (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth) {
       return MonthWorkbookManager.getActiveRunningMonth();
     }
-    return "NOV-2026";
+    return "DEC-2026";
   },
 
   get activeExportMonth() {

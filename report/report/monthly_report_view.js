@@ -202,7 +202,7 @@ const REPORT_CATEGORY_META = {
 const MonthlyReportView = {
   selectedMonth: (typeof MonthWorkbookManager !== 'undefined' && MonthWorkbookManager.getActiveRunningMonth)
     ? MonthWorkbookManager.getActiveRunningMonth()
-    : "NOV-2026",
+    : "DEC-2026",
   filterEngineer: "",
   filterCategory: "",
   searchQuery: "",
@@ -761,7 +761,7 @@ const MonthlyReportView = {
         if (typeof appState !== 'undefined' && appState.workbookMgr) {
           const t = (typeof appState.workbookMgr.getTaskById === 'function')
             ? appState.workbookMgr.getTaskById(taskId)
-            : (typeof appState.workbookMgr.getTask === 'function' ? appState.workbookMgr.getTask(this.selectedMonth || 'NOV-2026', taskId) : null);
+            : (typeof appState.workbookMgr.getTask === 'function' ? appState.workbookMgr.getTask(this.selectedMonth || 'DEC-2026', taskId) : null);
           if (t) rawDetails = t.task_details || t.description || "";
         }
       } catch (lookupErr) {
@@ -2419,7 +2419,7 @@ const MonthlyReportView = {
       ? window.appState.workbookMgr
       : (typeof MonthWorkbookManager !== 'undefined' ? new MonthWorkbookManager() : null);
 
-    const months = workbookMgr ? workbookMgr.getAllMonths() : ["NOV-2026", "OCT-2026"];
+    const months = workbookMgr ? workbookMgr.getAllMonths() : ["DEC-2026", "NOV-2026"];
     const allTasks = workbookMgr ? workbookMgr.getTasksForMonth(month) : [];
 
     // Get active slides using SyncEngine or fallback
