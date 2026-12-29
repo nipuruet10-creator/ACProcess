@@ -1113,6 +1113,7 @@ class MonthWorkbookManager {
     tasks[idx] = updated;
     this.save();
     if (updated.task_name && updated.task_name.trim().length > 0 && typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
+      delete updated._isLocalDraft;
       FirebaseSyncService.pushTask(m, updated);
     }
     if (typeof GoogleSheetsSync !== 'undefined' && GoogleSheetsSync.pushTask) {

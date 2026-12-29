@@ -138,8 +138,9 @@ const FirebaseSyncService = {
       const tab = this._getActiveTab();
       if (tab === 'settings' && typeof SettingsView !== 'undefined' && SettingsView.render) {
         SettingsView.render();
-      } else if (tab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.render) {
-        MonthlyInputView.render();
+      } else if (tab === 'monthly-input' && typeof MonthlyInputView !== 'undefined') {
+        if (MonthlyInputView.scheduleSafeRender) MonthlyInputView.scheduleSafeRender(150);
+        else if (MonthlyInputView.render) MonthlyInputView.render();
       } else if (tab === 'monthly-report' && typeof MonthlyReportView !== 'undefined' && MonthlyReportView.render) {
         this._debouncedReportRender();
       } else if (tab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
@@ -162,6 +163,10 @@ const FirebaseSyncService = {
 
   _inputSyncTimer: null,
   _debouncedInputRender() {
+    if (typeof MonthlyInputView !== 'undefined' && MonthlyInputView.scheduleSafeRender) {
+      MonthlyInputView.scheduleSafeRender(150);
+      return;
+    }
     if (this._inputSyncTimer) clearTimeout(this._inputSyncTimer);
     this._inputSyncTimer = setTimeout(() => {
       this._inputSyncTimer = null;
@@ -429,8 +434,9 @@ const FirebaseSyncService = {
 
         wbMgr.save();
         console.log(`🔥 Firebase Hydrated: Loaded ${remoteTasks.length} active tasks for ${normMonth} into active memory.`);
-        if (window.appState && window.appState.activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.render) {
-          MonthlyInputView.render();
+        if (window.appState && window.appState.activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined') {
+          if (MonthlyInputView.scheduleSafeRender) MonthlyInputView.scheduleSafeRender(150);
+          else if (MonthlyInputView.render) MonthlyInputView.render();
         }
         if (window.appState && window.appState.activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
           if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
@@ -443,8 +449,9 @@ const FirebaseSyncService = {
           wbMgr.save();
         }
         console.log(`🔥 Firebase Hydrated: Month ${normMonth} has 0 tasks in cloud.`);
-        if (window.appState && window.appState.activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.render) {
-          MonthlyInputView.render();
+        if (window.appState && window.appState.activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined') {
+          if (MonthlyInputView.scheduleSafeRender) MonthlyInputView.scheduleSafeRender(150);
+          else if (MonthlyInputView.render) MonthlyInputView.render();
         }
         if (window.appState && window.appState.activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
           if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
@@ -1046,10 +1053,30 @@ const FirebaseSyncService = {
 
     const activeTab = this._getActiveTab();
 
-    // If currently viewing Monthly Input for this month, update DOM immediately
+    // If currently viewing Monthly Input for this month, update DOM smoothly without disturbing active cursor
     if (activeTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.selectedMonth === month) {
-      const hasActiveFilter = Boolean(
-        MonthlyInputView.filterEngineer ||
+      const filterEng = (MonthlyInputView.filterEngineer || '').trim().toLowerCase();
+      if (filterEng) {
+        const filterFirst = filterEng.split(/[\s(]/)[0];
+        const normAss = String(task.assignee || task.engineer || '').trim().toLowerCase();
+        const assFirst = normAss.split(/[\s(]/)[0];
+        const matchesEng = (normAss === filterEng) || Boolean(assFirst && filterFirst && assFirst === filterFirst);
+        if (!matchesEng) {
+          // Different engineer's task: refresh counts/KPI pills in-place without touching tbody or cursor!
+          if (typeof MonthlyInputView.updateEngineerSummary === 'function') {
+            MonthlyInputView.updateEngineerSummary();
+          }
+          if (typeof MonthlyInputView.updateRankingTable === 'function') {
+            MonthlyInputView.updateRankingTable();
+          }
+          if (activeTab === 'dashboard' && typeof DashboardController !== 'undefined' && DashboardController.render) {
+            if (DashboardController.debouncedRender) DashboardController.debouncedRender(); else DashboardController.render();
+          }
+          return;
+        }
+      }
+
+      const hasActiveDropdownOrSearch = Boolean(
         MonthlyInputView.searchQuery ||
         MonthlyInputView.filterCategory ||
         MonthlyInputView.filterSupervisor ||
@@ -1059,7 +1086,7 @@ const FirebaseSyncService = {
       const tbody = document.getElementById('monthly-input-tbody');
       const hasRealRows = Boolean(tbody && tbody.querySelector('tr[id^="task-row-"]'));
 
-      if (hasActiveFilter || !tbody || !hasRealRows || !this._initialHydrationDone) {
+      if (!tbody || !hasRealRows || !this._initialHydrationDone) {
         this._debouncedInputRender();
       } else if (!document.getElementById(`task-row-${task.task_id}`)) {
         const engineers = (typeof MasterDataManager !== 'undefined' && MasterDataManager.getEngineers) ? MasterDataManager.getEngineers() : [];
@@ -1074,6 +1101,9 @@ const FirebaseSyncService = {
           newTr.classList.add('animate-fade-in');
           tbody.appendChild(newTr);
         }
+        if (hasActiveDropdownOrSearch && typeof MonthlyInputView.filterTableRowsLocally === 'function') {
+          MonthlyInputView.filterTableRowsLocally();
+        }
         if (typeof MonthlyInputView.updateRowIndices === 'function') {
           MonthlyInputView.updateRowIndices();
         }
@@ -1084,7 +1114,9 @@ const FirebaseSyncService = {
           MonthlyInputView.updateRankingTable();
         }
         const counter = document.getElementById('total-rows-counter');
-        if (counter) counter.innerHTML = `Total ${allTasks.length} rows &bull; ⚡ Real-Time Instant Sync Active`;
+        if (counter && !hasActiveDropdownOrSearch) {
+          counter.innerHTML = `Total ${allTasks.length} rows &bull; ⚡ Real-Time Instant Sync Active`;
+        }
       }
     }
 
@@ -1135,9 +1167,12 @@ const FirebaseSyncService = {
     const localTask = tasks[idx];
     const taskId = task.task_id;
 
-    // Check what specific fields changed
+    // Check what specific fields changed (ignore clear_photos false vs undefined noise)
     const changedKeys = [];
     for (const k of Object.keys(task)) {
+      if (k === 'clear_photos' && Boolean(task[k]) === Boolean(localTask[k])) {
+        continue;
+      }
       if (String(task[k] ?? '') !== String(localTask[k] ?? '')) {
         changedKeys.push(k);
       }
@@ -1567,8 +1602,12 @@ const FirebaseSyncService = {
           }
         }
 
-        // Live re-render if user is on Photo Manager, Monthly Report, or Monthly Input (Debounced 120ms to eliminate UI stutter)
-        if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService._debouncePhotoSync) {
+        // Live re-render ONLY if an actual photo URL changed or clear_photos became true
+        const didPhotoActuallyChange = Boolean(
+          (isPhotoValPresent && (isRemotePhotoWinning || (!isRemoteExplicitlyDeleted && !isLocallyDeletedForSlot))) ||
+          (field === 'clear_photos' && task.clear_photos === true && !localTask.clear_photos)
+        );
+        if (didPhotoActuallyChange && typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService._debouncePhotoSync) {
           FirebaseSyncService._debouncePhotoSync();
         }
       }
@@ -1598,10 +1637,8 @@ const FirebaseSyncService = {
         if (curTab === 'photo-manager' && typeof PhotoManagerView !== 'undefined' && PhotoManagerView.render) {
           PhotoManagerView.render();
         }
-        // Note: monthly-report cards are updated smoothly in-place by updateSlideCardPhoto without rebuilding all 85 slides!
-        if (curTab === 'monthly-input' && typeof MonthlyInputView !== 'undefined' && MonthlyInputView.render) {
-          MonthlyInputView.render();
-        }
+        // Note: Monthly Report cards update in-place via updateSlideCardPhoto, and Monthly Input grid does NOT show photos.
+        // Never rebuild MonthlyInputView from background photo sync — it steals focus and jumps the typing cursor!
       }
     }, 120);
   },
@@ -1654,7 +1691,8 @@ const FirebaseSyncService = {
           const tbody = document.getElementById('monthly-input-tbody');
           const remainingRows = tbody ? tbody.querySelectorAll('tr[id^="task-row-"]').length : 0;
           if (!rem || rem.length === 0 || remainingRows === 0) {
-            if (typeof MonthlyInputView.render === 'function') MonthlyInputView.render();
+            if (typeof MonthlyInputView.scheduleSafeRender === 'function') MonthlyInputView.scheduleSafeRender(150);
+            else if (typeof MonthlyInputView.render === 'function') MonthlyInputView.render();
           }
         }
       }, 250);
@@ -1664,7 +1702,8 @@ const FirebaseSyncService = {
       if (typeof MonthlyInputView.updateRankingTable === 'function') MonthlyInputView.updateRankingTable();
       const rem = wbMgr.getTasksForMonth(month);
       if (!rem || rem.length === 0) {
-        if (typeof MonthlyInputView.render === 'function') MonthlyInputView.render();
+        if (typeof MonthlyInputView.scheduleSafeRender === 'function') MonthlyInputView.scheduleSafeRender(150);
+        else if (typeof MonthlyInputView.render === 'function') MonthlyInputView.render();
       }
     }
 
@@ -1759,6 +1798,12 @@ const FirebaseSyncService = {
     const normMonth = (window.appState && window.appState.workbookMgr)
       ? window.appState.workbookMgr.normalizeMonth(month)
       : month;
+
+    // Suppress echo for all task fields pushed by this client so typing cursor/inputs are never disturbed
+    const echoUntil = Date.now() + 4000;
+    ['task_name', 'task_details', 'points', 'category', 'supervisor', 'assignee', 'engineer', 'include_in_report'].forEach(f => {
+      this._suppressLocalEchoUntil[`${task.task_id}:${f}`] = echoUntil;
+    });
 
     try {
       const taskRef = this.db.ref(`walton_monthly_report/workbooks/${normMonth}/tasks/${task.task_id}`);

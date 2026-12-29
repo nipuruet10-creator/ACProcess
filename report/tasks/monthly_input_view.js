@@ -113,6 +113,75 @@ const MonthlyInputView = {
     });
   },
 
+  autoResizeTextarea(el) {
+    if (!el) return;
+    if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content')) {
+      return; // Native GPU field-sizing prevents per-keystroke height collapse/reflow
+    }
+    el.style.height = 'auto';
+    el.style.height = Math.max(36, el.scrollHeight) + 'px';
+  },
+
+  isUserTypingInGrid() {
+    if (typeof document === 'undefined') return false;
+    const activeEl = document.activeElement;
+    if (!activeEl) return false;
+    const tag = (activeEl.tagName || '').toUpperCase();
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') return false;
+    const id = String(activeEl.id || '');
+    if (
+      id.startsWith('task-name-input-') ||
+      id.startsWith('task-details-input-') ||
+      id.startsWith('task-point-') ||
+      id === 'task-search-input'
+    ) {
+      return true;
+    }
+    const container = document.getElementById('monthly-input-view-container');
+    return Boolean(container && typeof container.contains === 'function' && container.contains(activeEl));
+  },
+
+  _pendingSafeRender: false,
+  _safeRenderTimer: null,
+  _bindDeferredRenderFlush() {
+    if (typeof document === 'undefined') return;
+    const container = document.getElementById('monthly-input-view-container');
+    if (!container || container._safeRenderFocusoutBound || typeof container.addEventListener !== 'function') return;
+    container._safeRenderFocusoutBound = true;
+    container.addEventListener('focusout', () => {
+      if (!this._pendingSafeRender) return;
+      setTimeout(() => {
+        if (this._pendingSafeRender && !this.isUserTypingInGrid()) {
+          this._pendingSafeRender = false;
+          this.render();
+        }
+      }, 120);
+    });
+  },
+
+  scheduleSafeRender(delay = 180) {
+    if (this.isUserTypingInGrid()) {
+      this._pendingSafeRender = true;
+      this._bindDeferredRenderFlush();
+      return;
+    }
+    if (this._safeRenderTimer) clearTimeout(this._safeRenderTimer);
+    this._safeRenderTimer = setTimeout(() => {
+      this._safeRenderTimer = null;
+      if (this.isUserTypingInGrid()) {
+        this._pendingSafeRender = true;
+        this._bindDeferredRenderFlush();
+        return;
+      }
+      this._pendingSafeRender = false;
+      this.render();
+    }, delay);
+  },
+
+  debouncedRender(delay = 180) {
+    return this.scheduleSafeRender(delay);
+  },
+
   toggleRanking() {
     this.isRankingExpanded = !this.isRankingExpanded;
     const panel = document.getElementById('ranking-table-collapsible');
@@ -338,13 +407,8 @@ const MonthlyInputView = {
 
       window.appState.workbookMgr.updateTask(this.selectedMonth, taskId, patch);
 
-      // Ultra-Fast Real-time Firebase Sync (single atomic push so peer PCs stay consistent)
-      if (typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
-        const fullTask = window.appState.workbookMgr.getTask(this.selectedMonth, taskId);
-        if (fullTask && fullTask.task_name && fullTask.task_name.trim()) {
-          delete fullTask._isLocalDraft;
-          FirebaseSyncService.pushTask(this.selectedMonth, fullTask);
-        }
+      if (typeof FirebaseSyncService !== 'undefined') {
+        FirebaseSyncService._suppressLocalEchoUntil[`${taskId}:${field}`] = Date.now() + 5000;
       }
 
       if (field === 'category' && window.appState && window.appState.syncEngine) {
@@ -421,6 +485,7 @@ const MonthlyInputView = {
       this._inputDebounceTimers[debounceKey] = setTimeout(() => {
         const canSync = typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected());
         if (canSync && task && task.task_name && task.task_name.trim()) {
+          FirebaseSyncService._suppressLocalEchoUntil[`${taskId}:${field}`] = Date.now() + 5000;
           if (task._isLocalDraft) {
             delete task._isLocalDraft;
             FirebaseSyncService.pushTask(month, task);
@@ -435,7 +500,7 @@ const MonthlyInputView = {
           if (typeof this.updateRankingTable === 'function') this.updateRankingTable();
           if (typeof this.updateEngineerSummary === 'function') this.updateEngineerSummary();
         }
-      }, 250);
+      }, 450);
     } catch (e) {
       console.warn("handleFieldInput notice:", e);
     }
@@ -566,26 +631,24 @@ const MonthlyInputView = {
       this.updateEngineerSummary();
 
       if (focusNew && newTask && newTask.task_id) {
-        setTimeout(() => {
-          const inputElem = document.getElementById(`task-name-input-${newTask.task_id}`);
-          if (inputElem) {
-            inputElem.focus();
-            inputElem.select();
+        const inputElem = document.getElementById(`task-name-input-${newTask.task_id}`);
+        if (inputElem) {
+          inputElem.focus({ preventScroll: false });
+          if (typeof inputElem.scrollIntoView === 'function') {
             inputElem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
-        }, 50);
+        }
       }
     } else {
       await this.render();
       if (focusNew && newTask && newTask.task_id) {
-        setTimeout(() => {
-          const inputElem = document.getElementById(`task-name-input-${newTask.task_id}`);
-          if (inputElem) {
-            inputElem.focus();
-            inputElem.select();
+        const inputElem = document.getElementById(`task-name-input-${newTask.task_id}`);
+        if (inputElem) {
+          inputElem.focus({ preventScroll: false });
+          if (typeof inputElem.scrollIntoView === 'function') {
             inputElem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
-        }, 50);
+        }
       }
     }
   },
@@ -1943,7 +2006,7 @@ const MonthlyInputView = {
           <div class="flex items-center justify-between gap-1.5 w-full">
             <textarea id="task-name-input-${t.task_id}" rows="1"
                       style="field-sizing: content; min-height: 36px; height: auto; white-space: pre-wrap; word-break: break-word;"
-                      oninput="MonthlyInputView.handleFieldInput('${t.task_id}', 'task_name', this.value); this.style.height='auto'; this.style.height=Math.max(36, this.scrollHeight)+'px';"
+                      oninput="MonthlyInputView.handleFieldInput('${t.task_id}', 'task_name', this.value); MonthlyInputView.autoResizeTextarea(this);"
                       onchange="MonthlyInputView.handleInlineUpdate('${t.task_id}', 'task_name', this.value)"
                       class="flex-1 min-h-[36px] bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-bold focus:outline-none focus:ring-1 focus:ring-blue-100 resize-none overflow-hidden leading-snug block transition"
                       placeholder="Enter Task Name...">${HELPERS.escapeHtml(t.task_name)}</textarea>
@@ -2257,11 +2320,47 @@ const MonthlyInputView = {
         return;
       }
 
-      // Anti-jitter: Preserve scroll position and prevent height collapse
+      // Anti-jitter: Preserve scroll position, active focus/caret, and prevent height collapse
       const savedScrollY = (typeof window !== 'undefined') ? window.scrollY : 0;
       const tableScroll = (typeof document !== 'undefined') ? (document.getElementById('task-table-scroll-container') || document.querySelector('.overflow-x-auto')) : null;
       const savedTableTop = tableScroll ? tableScroll.scrollTop : 0;
       const savedTableLeft = tableScroll ? tableScroll.scrollLeft : 0;
+
+      const activeEl = (typeof document !== 'undefined') ? document.activeElement : null;
+      const focusSnapshot = (activeEl && activeEl.id && (activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'INPUT') && container.contains && container.contains(activeEl))
+        ? {
+            id: activeEl.id,
+            selectionStart: (typeof activeEl.selectionStart === 'number') ? activeEl.selectionStart : null,
+            selectionEnd: (typeof activeEl.selectionEnd === 'number') ? activeEl.selectionEnd : null,
+            value: activeEl.value
+          }
+        : null;
+
+      const restoreFocusIfNeeded = () => {
+        if (!focusSnapshot || typeof document === 'undefined') return;
+        const restored = document.getElementById(focusSnapshot.id);
+        if (!restored) return;
+        if (focusSnapshot.value !== undefined && restored.value !== focusSnapshot.value) {
+          restored.value = focusSnapshot.value;
+        }
+        if (document.activeElement !== restored && typeof restored.focus === 'function') {
+          try {
+            restored.focus({ preventScroll: true });
+          } catch (e) {
+            restored.focus();
+          }
+        }
+        if (
+          focusSnapshot.selectionStart !== null &&
+          restored.type !== 'number' &&
+          typeof restored.setSelectionRange === 'function'
+        ) {
+          try {
+            const endPos = focusSnapshot.selectionEnd !== null ? focusSnapshot.selectionEnd : focusSnapshot.selectionStart;
+            restored.setSelectionRange(focusSnapshot.selectionStart, endPos);
+          } catch (e) {}
+        }
+      };
 
       if (container.offsetHeight > 0) {
         container.style.minHeight = container.offsetHeight + 'px';
@@ -2363,6 +2462,11 @@ const MonthlyInputView = {
         counter.innerHTML = `Showing all ${tasks.length} tasks`;
       }
       this.updateRankingTable();
+      restoreFocusIfNeeded();
+      this._bindDeferredRenderFlush();
+      if (container) {
+        container.style.minHeight = '';
+      }
       return;
     }
 
@@ -2710,7 +2814,7 @@ const MonthlyInputView = {
       });
     }
 
-    // Preserve scroll position without disruptive height bouncing
+    // Preserve scroll position and active cursor without disruptive height bouncing
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       window.scrollTo({ top: savedScrollY, behavior: 'instant' });
     }
@@ -2719,6 +2823,8 @@ const MonthlyInputView = {
       newTableScroll.scrollTop = savedTableTop;
       newTableScroll.scrollLeft = savedTableLeft;
     }
+    restoreFocusIfNeeded();
+    this._bindDeferredRenderFlush();
     if (container) {
       container.style.minHeight = '';
     }
