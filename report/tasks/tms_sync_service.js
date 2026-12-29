@@ -213,7 +213,7 @@ const TmsSyncService = {
       if (window.appState && window.appState.workbookMgr) {
         window.appState.workbookMgr.updateTask(month, taskId, { supervisor: supName });
       }
-      if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
+      if (typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
         FirebaseSyncService.updateCell(month, taskId, 'supervisor', supName);
       }
     }
@@ -243,157 +243,121 @@ const TmsSyncService = {
 
     const escape = (str) => (typeof HELPERS !== 'undefined' && HELPERS.escapeHtml) ? HELPERS.escapeHtml(str) : String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    // Requirement 2C: "Jar password milbe na, tar jonno password option rakhio. baki gulo dio."
-    // Open password drawer by default only if password failed before or if password is non-default
-    const needsPasswordPrompt = (currentPass !== 'Sep@2026' || (typeof localStorage !== 'undefined' && localStorage.getItem('walton_tms_failed_pwd_' + empId) === 'true'));
+    // One-time TMS password check: ask only when missing/placeholder or after a failed login.
+    // Once saved, the password drawer stays hidden and the popup acts as a clean confirmation dialog.
+    const isFailedPwd = (typeof localStorage !== 'undefined' && localStorage.getItem('walton_tms_failed_pwd_' + empId) === 'true');
+    const isConfirmedSaved = (typeof localStorage !== 'undefined' && localStorage.getItem('walton_tms_pwd_saved_' + empId) === 'true');
+    const hasValidSavedPass = Boolean(
+      currentPass &&
+      currentPass.trim().length > 0 &&
+      (isConfirmedSaved || (currentPass.trim().toLowerCase() !== 'sep@2026'))
+    );
+    const needsPasswordEntry = !hasValidSavedPass || isFailedPwd;
 
     container.innerHTML = `
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md font-sans animate-in fade-in duration-150">
-        <div class="relative w-full max-w-lg bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-7 text-slate-800 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-150">
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/75 backdrop-blur-sm font-sans animate-in fade-in duration-150">
+        <div class="relative w-full max-w-[460px] bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 text-slate-800 max-h-[96vh] overflow-y-auto animate-in zoom-in-95 duration-150">
           
-          <!-- Header -->
-          <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center text-2xl flex-shrink-0 shadow-xs">
+          <!-- Compact Header -->
+          <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center text-lg flex-shrink-0 shadow-xs">
                 🏢
               </div>
-              <div>
-                <h3 class="text-base font-black text-slate-900">Walton TMS Submission Confirmation</h3>
-                <p class="text-xs text-slate-500">Confirm task details before creating &amp; marking 100% complete in Walton TMS.</p>
+              <div class="min-w-0">
+                <h3 class="text-sm font-black text-slate-900 leading-tight truncate">Walton TMS Submission Confirmation</h3>
+                <p class="text-[11px] text-slate-500 truncate">Confirm task details before creating &amp; completing 100% in TMS.</p>
               </div>
             </div>
-            <button onclick="TmsSyncService.closeConfirmModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">✕</button>
+            <button onclick="TmsSyncService.closeConfirmModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer flex-shrink-0 ml-2">✕</button>
           </div>
 
-          <!-- Body -->
-          <div class="my-4 space-y-3.5 text-xs text-slate-700">
+          <!-- Compact Body (Zero-Scroll across all monitors) -->
+          <div class="my-3 space-y-2.5 text-xs text-slate-700">
             
             <!-- Task Title Banner -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Task Title</span>
-              <div class="font-bold text-slate-900 text-sm leading-snug">${escape(task.task_name)}</div>
-              ${task.task_details ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escape(task.task_details)}</div>` : ''}
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+              <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Task Title</span>
+              <div class="font-bold text-slate-900 text-[13px] leading-snug line-clamp-2">${escape(task.task_name)}</div>
+              ${task.task_details ? `<div class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${escape(task.task_details)}</div>` : ''}
             </div>
 
-            <!-- Parameters Grid -->
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-800 block mb-0.5">Assigned Engineer</span>
-                <div class="font-bold text-slate-900">${escape(engDisplay)}</div>
+            <!-- Compact 2x2 Parameters Grid -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-blue-50/60 border border-blue-200 rounded-xl px-2.5 py-2">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-blue-800 block mb-0.5">Assigned Engineer</span>
+                <div class="font-bold text-slate-900 truncate">${escape(engDisplay)}</div>
                 <div class="text-[10px] font-mono text-blue-700 font-bold mt-0.5">Employee ID: ${empId}</div>
               </div>
 
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
                 <div class="flex items-center justify-between mb-0.5">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Supervisor (HOD)</span>
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Supervisor (HOD)</span>
                   <span id="tms-confirm-sup-id" class="text-[10px] font-mono text-blue-700 font-bold">ID: ${supId}</span>
                 </div>
                 <select id="tms-confirm-supervisor-select" 
                         onchange="TmsSyncService.handleModalSupervisorChange('${month}', '${task.task_id}', this.value)"
-                        class="w-full h-8 bg-white border border-slate-300 focus:border-blue-600 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-900 focus:outline-none cursor-pointer">
+                        class="w-full h-7 bg-white border border-slate-300 focus:border-blue-600 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-900 focus:outline-none cursor-pointer">
                   <option value="Sazzad (50463)" ${supId === '50463' ? 'selected' : ''}>Sazzad (50463)</option>
                   <option value="Kamrul (44819)" ${supId === '44819' ? 'selected' : ''}>Kamrul (44819)</option>
                 </select>
               </div>
 
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Category &amp; Points</span>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Category &amp; Points</span>
                 <div class="font-semibold text-slate-800 truncate">${escape(category)}</div>
                 <div class="text-[10px] font-mono text-emerald-700 font-bold mt-0.5">⚡ ${points} Points</div>
               </div>
 
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Timeline (Assign / Deadline)</span>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Timeline</span>
                 <div class="font-mono text-[11px] text-slate-800 font-semibold">${dates.startDate.slice(0, 10)} ➔ ${dates.deadlineDate.slice(0, 10)}</div>
                 <div class="text-[10px] font-mono text-slate-500 mt-0.5">${dates.totalDays} Days Duration</div>
               </div>
             </div>
 
-            <!-- Engineer TMS Password Field (Privacy Guarded, Unlocked Only with Master Password) -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center text-xs font-bold">
-                    🔒
-                  </span>
-                  <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Walton TMS Password</span>
-                    <span class="font-mono text-xs font-bold text-slate-800">
-                      ●●●●●●●● (Protected &amp; Ready for TMS Sync)
-                    </span>
-                  </div>
-                </div>
-                <button type="button" onclick="TmsSyncService.openMasterPasswordUnlock('${empId}', '${escape(engFullName)}')"
-                        class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-blue-600 hover:text-blue-800 text-xs font-bold transition cursor-pointer">
-                  View / Change Password 🔑
-                </button>
-              </div>
-
-              <!-- Unlocked Password Drawer (Hidden until unlocked with Master Password) -->
-              <div id="tms-password-edit-drawer" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
-                <label for="tms-confirm-password" class="font-bold text-amber-950 flex items-center gap-1.5 text-xs">
-                  <span>🔑</span> <span>Walton TMS Password for ${escape(engFullName)} (${empId})</span>
+            <!-- One-Time TMS Password Input (Hidden once saved; toggleable via footer button) -->
+            <div id="tms-password-edit-drawer" class="${needsPasswordEntry ? '' : 'hidden'} bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="tms-confirm-password" class="font-bold text-amber-950 flex items-center gap-1 text-[11px] truncate">
+                  <span>🔑</span> <span>Walton TMS Password (${escape(cleanNameOnly)} - ${empId})</span>
                 </label>
-                <div class="relative flex items-center">
-                  <input type="password" id="tms-confirm-password" autocomplete="new-password" value=""
-                         placeholder="Enter Walton TMS Password..."
-                         class="w-full bg-white border border-amber-300 focus:border-amber-600 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500 pr-10 shadow-xs" 
-                         onkeydown="if(event.key==='Enter') TmsSyncService.handleConfirmModalSubmit('${month}', '${task.task_id}', '${empId}')" />
-                  <button type="button" onclick="const f=document.getElementById('tms-confirm-password'); f.type=(f.type==='password'?'text':'password'); this.textContent=(f.type==='password'?'👁️':'🔒')"
-                          title="Toggle Password Visibility"
-                          class="absolute right-2.5 text-slate-400 hover:text-slate-700 text-xs cursor-pointer p-1">
-                    👁️
-                  </button>
-                </div>
-                <div class="flex items-center justify-between pt-0.5 text-[11px] text-slate-600">
-                  <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                    <input type="checkbox" id="tms-save-password-chk" checked class="w-3.5 h-3.5 rounded text-blue-600 border-slate-300 cursor-pointer" />
-                    <span>Save updated password for ${escape(engFullName)}</span>
-                  </label>
-                  <span class="text-[10px] text-slate-400 font-medium">Secured with Master Password</span>
-                </div>
+                <span class="text-[9px] font-bold text-amber-700 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">Saved once</span>
               </div>
-            </div>
-
-            <!-- Direct TMS Task ID Entry (Zero Setup - No localhost or bridge needed!) -->
-            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                  <span>⚡</span> <span>Direct Link (No Bridge/Localhost Needed)</span>
-                </span>
-                <span class="text-[9px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">Easiest</span>
-              </div>
-              <p class="text-[11px] text-slate-600">
-                Already created in Walton TMS? Enter Task ID to link instantly without running any local server:
-              </p>
-              <div class="flex items-center gap-2">
-                <input type="text" id="direct-confirm-tms-id" placeholder="Enter Walton TMS ID (e.g. 104868)..."
-                       class="flex-1 bg-white border border-emerald-300 focus:border-emerald-600 rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none shadow-xs"
-                       onkeydown="if(event.key==='Enter') TmsSyncService.linkManualTmsId('${month}', '${task.task_id}', this.value)" />
-                <button type="button" onclick="TmsSyncService.linkManualTmsId('${month}', '${task.task_id}', document.getElementById('direct-confirm-tms-id').value)"
-                        class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer flex-shrink-0">
-                  Link TMS ✔
+              <div class="relative flex items-center">
+                <input type="password" id="tms-confirm-password" autocomplete="new-password" value=""
+                       placeholder="${needsPasswordEntry ? 'Enter Walton TMS password (saved once)...' : 'Enter new Walton TMS password...'}"
+                       class="w-full bg-white border border-amber-300 focus:border-amber-600 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500 pr-9 shadow-xs" 
+                       onkeydown="if(event.key==='Enter') TmsSyncService.handleConfirmModalSubmit('${month}', '${task.task_id}', '${empId}')" />
+                <button type="button" onclick="const f=document.getElementById('tms-confirm-password'); f.type=(f.type==='password'?'text':'password'); this.textContent=(f.type==='password'?'👁️':'🔒')"
+                        title="Toggle Password Visibility"
+                        class="absolute right-2 text-slate-400 hover:text-slate-700 text-xs cursor-pointer p-0.5">
+                  👁️
                 </button>
               </div>
-              <div class="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
-                <span>View on Walton Intranet:</span>
-                <a href="http://192.168.118.138/adm/repo1/mod/tms/login.php" target="_blank" class="text-blue-700 underline font-bold">Open Walton TMS ↗</a>
-              </div>
+              <div id="tms-confirm-password-error" class="hidden text-[10px] font-bold text-rose-600"></div>
+              <p class="text-[10px] text-amber-900/75 leading-tight">
+                Password will be saved automatically — next time you won't be asked again.
+              </p>
             </div>
 
           </div>
 
-          <!-- Footer Actions -->
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-[11px] text-slate-400 font-mono">Host: 192.168.118.138</span>
-            <div class="flex items-center gap-2">
+          <!-- Compact Footer Actions -->
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button" id="tms-toggle-pwd-btn"
+                    onclick="TmsSyncService.toggleInlinePasswordInput('${empId}')"
+                    class="text-[11px] font-bold text-slate-500 hover:text-blue-700 transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+              <span>🔑</span> <span>${needsPasswordEntry ? 'Host: 192.168.118.138' : 'Update Password'}</span>
+            </button>
+            <div class="flex items-center gap-2 flex-shrink-0">
               <button type="button" onclick="TmsSyncService.closeConfirmModal()" 
-                      class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                      class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
                 Cancel
               </button>
               <button type="button" id="tms-confirm-submit-btn" 
                       onclick="TmsSyncService.handleConfirmModalSubmit('${month}', '${task.task_id}', '${empId}')"
-                      class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-95 text-xs font-black text-white shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-95 text-xs font-black text-white shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                 <span>Confirm &amp; Submit 100% 🚀</span>
               </button>
             </div>
@@ -402,6 +366,27 @@ const TmsSyncService = {
         </div>
       </div>
     `;
+
+    if (needsPasswordEntry) {
+      setTimeout(() => {
+        const pwdEl = document.getElementById('tms-confirm-password');
+        if (pwdEl) pwdEl.focus();
+      }, 50);
+    }
+  },
+
+  toggleInlinePasswordInput(empId) {
+    const drawer = document.getElementById('tms-password-edit-drawer');
+    const passInput = document.getElementById('tms-confirm-password');
+    const errEl = document.getElementById('tms-confirm-password-error');
+    if (!drawer) return;
+    const willShow = drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden');
+    if (errEl) errEl.classList.add('hidden');
+    if (willShow && passInput) {
+      passInput.value = '';
+      passInput.focus();
+    }
   },
 
   closeConfirmModal() {
@@ -422,26 +407,47 @@ const TmsSyncService = {
     const domSelect = document.getElementById(`task-supervisor-select-${taskId}`);
     if (domSelect) domSelect.value = newSup;
 
-    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
+    if (typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
       FirebaseSyncService.updateCell(month, taskId, 'supervisor', newSup);
     }
   },
 
   async handleConfirmModalSubmit(month, taskId, empId) {
     const passInput = document.getElementById('tms-confirm-password');
-    const chk = document.getElementById('tms-save-password-chk');
+    const errEl = document.getElementById('tms-confirm-password-error');
     const submitBtn = document.getElementById('tms-confirm-submit-btn');
 
     const drawer = document.getElementById('tms-password-edit-drawer');
     const isDrawerOpen = drawer && !drawer.classList.contains('hidden');
     let enteredPass = (passInput && isDrawerOpen) ? passInput.value.trim() : '';
 
-    if (!enteredPass) {
+    const isFailedPwd = (typeof localStorage !== 'undefined' && localStorage.getItem('walton_tms_failed_pwd_' + empId) === 'true');
+    if (isDrawerOpen && enteredPass) {
+      // Save password once permanently (localStorage + Firebase master_engineers)
+      if (typeof MasterDataManager !== 'undefined' && MasterDataManager.updateTmsPassword) {
+        MasterDataManager.updateTmsPassword(empId, enteredPass);
+      }
+      try {
+        localStorage.setItem('walton_tms_pwd_saved_' + empId, 'true');
+        localStorage.removeItem('walton_tms_failed_pwd_' + empId);
+      } catch (e) {}
+      if (errEl) errEl.classList.add('hidden');
+    } else if (isDrawerOpen && !enteredPass) {
+      const cached = this._getCachedTmsPassword(empId);
+      if (!cached || isFailedPwd) {
+        if (errEl) {
+          errEl.textContent = '⚠️ Please enter your Walton TMS password to continue.';
+          errEl.classList.remove('hidden');
+        }
+        if (passInput) {
+          passInput.classList.add('border-rose-500');
+          passInput.focus();
+        }
+        return;
+      }
+      enteredPass = cached;
+    } else {
       enteredPass = this._getCachedTmsPassword(empId) || "Sep@2026";
-    }
-
-    if (chk && chk.checked && isDrawerOpen && typeof MasterDataManager !== 'undefined' && MasterDataManager.updateTmsPassword) {
-      MasterDataManager.updateTmsPassword(empId, enteredPass);
     }
 
     // Read supervisor directly from modal select
@@ -972,8 +978,18 @@ const TmsSyncService = {
       slot.innerHTML = this.renderTmsBadgeHtml(fullTask);
     }
 
-    // 4. Cloud / Firebase broadcast
-    if (typeof FirebaseSyncService !== 'undefined' && FirebaseSyncService.isConnected()) {
+    // 4. Mark engineer TMS password as verified/saved so future popups won't prompt again
+    try {
+      const resolvedAssignee = (task && (task.assignee || task.engineer)) || assigneeName || '';
+      const resolvedId = (resolvedAssignee.match(/\b(\d{4,6})\b/) || [])[1];
+      if (resolvedId && typeof localStorage !== 'undefined') {
+        localStorage.setItem('walton_tms_pwd_saved_' + resolvedId, 'true');
+        localStorage.removeItem('walton_tms_failed_pwd_' + resolvedId);
+      }
+    } catch (e) {}
+
+    // 5. Cloud / Firebase broadcast
+    if (typeof FirebaseSyncService !== 'undefined' && (FirebaseSyncService.canWrite ? FirebaseSyncService.canWrite() : FirebaseSyncService.isConnected())) {
       const fullTask = (window.appState && window.appState.workbookMgr) ? window.appState.workbookMgr.getTask(month, taskId) : null;
       if (fullTask) FirebaseSyncService.pushTask(month, fullTask);
     }
@@ -998,6 +1014,12 @@ const TmsSyncService = {
    * Displays warning that password was rejected, prompts for correct password, and allows retry
    */
   openTmsPasswordWarningModal(month, taskId, empId, assigneeName, errorMsg) {
+    try {
+      if (empId && typeof localStorage !== 'undefined') {
+        localStorage.setItem('walton_tms_failed_pwd_' + empId, 'true');
+      }
+    } catch (e) {}
+
     let container = document.getElementById('tms-warning-modal-container');
     if (!container) {
       container = document.createElement('div');
@@ -1008,8 +1030,8 @@ const TmsSyncService = {
     const escape = (str) => (typeof HELPERS !== 'undefined' && HELPERS.escapeHtml) ? HELPERS.escapeHtml(str) : String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     container.innerHTML = `
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md font-sans animate-in fade-in duration-150">
-        <div class="relative w-full max-w-md bg-white border border-rose-200 rounded-3xl shadow-2xl p-6 sm:p-7 text-slate-800 animate-in zoom-in-95 duration-150">
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/75 backdrop-blur-sm font-sans animate-in fade-in duration-150">
+        <div class="relative w-full max-w-[430px] bg-white border border-rose-200 rounded-2xl shadow-2xl p-4 sm:p-5 text-slate-800 max-h-[95vh] overflow-y-auto animate-in zoom-in-95 duration-150">
           
           <!-- Header -->
           <div class="flex items-start justify-between pb-3 border-b border-rose-100">
@@ -1093,9 +1115,15 @@ const TmsSyncService = {
       return;
     }
 
-    if (chk && chk.checked && typeof MasterDataManager !== 'undefined' && MasterDataManager.updateTmsPassword) {
+    if (typeof MasterDataManager !== 'undefined' && MasterDataManager.updateTmsPassword) {
       MasterDataManager.updateTmsPassword(empId, newPass);
     }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('walton_tms_pwd_saved_' + empId, 'true');
+        localStorage.removeItem('walton_tms_failed_pwd_' + empId);
+      }
+    } catch (e) {}
 
     this.closeWarningModal();
     await this.executeTaskSync(month, taskId, {
