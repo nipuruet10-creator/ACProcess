@@ -112,7 +112,7 @@ const ManagementHTMLGenerator = {
   <title>Executive Management Report - ${month} - Walton AC Process</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -347,7 +347,7 @@ const ManagementHTMLGenerator = {
             Strategic Manufacturing Innovations, Process Optimization &amp; Annual Cost Impact Analysis
           </p>
 
-          <div style="margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; background: #E11D48; color: #FFF; font-weight: 800; font-size: 0.95vw; padding: 8px 18px; border-radius: 8px; font-family: 'JetBrains Mono', monospace;">
+          <div style="margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; background: #E11D48; color: #FFF; font-weight: 800; font-size: 0.95vw; padding: 8px 18px; border-radius: 8px; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
             <span>📅</span> <span>REPORTING PERIOD: ${month.toUpperCase()}</span>
           </div>
         </div>
@@ -382,7 +382,7 @@ const ManagementHTMLGenerator = {
           ${kpis.map(k => `
             <div style="background: ${k.bg}; border: 1px solid ${k.border}; border-radius: 10px; padding: 0.7vw 1vw;">
               <div style="font-size: 0.65vw; font-weight: 800; color: #64748B; letter-spacing: 0.5px;">${k.label}</div>
-              <div style="font-size: 1.15vw; font-weight: 900; color: ${k.color}; margin-top: 4px; font-family: 'JetBrains Mono', monospace;">${k.val}</div>
+              <div style="font-size: 1.15vw; font-weight: 900; color: ${k.color}; margin-top: 4px; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">${k.val}</div>
             </div>
           `).join('')}
         </div>
@@ -407,12 +407,12 @@ const ManagementHTMLGenerator = {
                 const rowBg = idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
                 return `
                   <tr style="background: ${rowBg}; border-bottom: 1px solid #E2E8F0;">
-                    <td style="padding: 6px 10px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #64748B;">${idx + 1}</td>
+                    <td style="padding: 6px 10px; text-align: center; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; font-weight: 700; color: #64748B;">${idx + 1}</td>
                     <td style="padding: 6px 12px; font-weight: 800; color: #0F172A;">${HELPERS.escapeHtml(t.concern || t.assignee || 'General')}</td>
                     <td style="padding: 6px 12px; font-weight: 700; color: #1E293B;">${HELPERS.escapeHtml(t.task_name)}</td>
                     <td style="padding: 6px 10px; color: #475569;">${HELPERS.escapeHtml(t.category || 'Process Dev')}</td>
                     <td style="padding: 6px 10px; color: #475569; font-size: 0.75vw;">${HELPERS.escapeHtml(t.timeline || '4-5 Months')}</td>
-                    <td style="padding: 6px 10px; text-align: right; font-weight: 800; color: #D97706; font-family: 'JetBrains Mono', monospace;">${HELPERS.escapeHtml(t.cost_impact || '৳ 0')}</td>
+                    <td style="padding: 6px 10px; text-align: right; font-weight: 800; color: #D97706; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">${HELPERS.escapeHtml(t.cost_impact || '৳ 0')}</td>
                     <td style="padding: 6px 10px; text-align: center;">
                       <span style="display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 0.65vw; font-weight: 800; background: ${isCompleted ? '#DCFCE7' : '#EFF6FF'}; color: ${isCompleted ? '#166534' : '#1E40AF'};">
                         ${isCompleted ? 'Completed' : 'In Progress'}
@@ -535,7 +535,7 @@ const ManagementHTMLGenerator = {
                 <div style="font-size: 0.62vw; font-weight: 800; color: #92400E; letter-spacing: 0.5px; text-transform: uppercase;">
                   💰 Annual Cost Saving / Financial Impact
                 </div>
-                <div style="font-size: 1.35vw; font-weight: 900; color: #B45309; font-family: 'JetBrains Mono', monospace; margin-top: 1px;">
+                <div style="font-size: 1.35vw; font-weight: 900; color: #B45309; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; margin-top: 1px;">
                   ${HELPERS.escapeHtml(task.cost_impact || 'Significant Cost Avoidance & Efficiency')}
                 </div>
               </div>
@@ -564,7 +564,7 @@ const ManagementHTMLGenerator = {
               <div style="display: flex; flex-direction: column; gap: 0.4vw; flex: 1; justify-content: space-around;">
                 ${milestones.map((m) => `
                   <div style="display: flex; align-items: center; gap: 0.7vw; background: #FFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.45vw 0.7vw; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
-                    <div style="width: 1.5vw; height: 1.5vw; border-radius: 6px; background: #0B2038; color: #38BDF8; display: flex; align-items: center; justify-content: center; font-size: 0.68vw; font-weight: 900; font-family: 'JetBrains Mono', monospace; flex-shrink: 0;">
+                    <div style="width: 1.5vw; height: 1.5vw; border-radius: 6px; background: #0B2038; color: #38BDF8; display: flex; align-items: center; justify-content: center; font-size: 0.68vw; font-weight: 900; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; flex-shrink: 0;">
                       ${m.num}
                     </div>
                     <div style="font-size: 0.75vw; font-weight: 600; color: #1E293B; line-height: 1.3; flex: 1;">
@@ -716,7 +716,7 @@ const ManagementHTMLGenerator = {
           </div>
         </div>
 
-        <div style="background: #0B2038; color: #FFF; font-size: 0.75vw; font-weight: 800; padding: 4px 12px; border-radius: 8px; font-family: 'JetBrains Mono', monospace;">
+        <div style="background: #0B2038; color: #FFF; font-size: 0.75vw; font-weight: 800; padding: 4px 12px; border-radius: 8px; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
           📅 ${HELPERS.escapeHtml(month)}
         </div>
       </div>
@@ -727,7 +727,7 @@ const ManagementHTMLGenerator = {
     return `
       <div style="border-top: 1px solid #E2E8F0; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.65vw; color: #94A3B8; margin-top: 6px;">
         <span>CONFIDENTIAL • FOR WALTON MANAGEMENT REVIEW ONLY</span>
-        <span style="font-weight: 700; color: #64748B; font-family: 'JetBrains Mono', monospace;">Slide ${slideNum} of ${totalSlides}</span>
+        <span style="font-weight: 700; color: #64748B; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">Slide ${slideNum} of ${totalSlides}</span>
       </div>
     `;
   }

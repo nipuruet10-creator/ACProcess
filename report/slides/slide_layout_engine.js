@@ -596,7 +596,7 @@ const SlideLayoutEngine = {
               </div>
               <div>
                 <div style="font-size: 8.5px; font-weight: 800; color: #065F46; text-transform: uppercase; letter-spacing: 0.08em;">Financial Cost Saving Impact</div>
-                <div style="font-size: 13.5px; font-weight: 900; color: #047857; font-family: monospace;">
+                <div style="font-size: 13.5px; font-weight: 900; color: #047857; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
                   ${HELPERS.escapeHtml(costSavingVal)}
                 </div>
               </div>
@@ -1242,7 +1242,7 @@ const SlideLayoutEngine = {
         </div>
 
         <!-- Corporate Pillars -->
-        <div style="font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1.2px; font-family: 'JetBrains Mono', monospace;">
+        <div style="font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1.2px; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
           INNOVATION &nbsp;|&nbsp; EFFICIENCY &nbsp;|&nbsp; SUSTAINABILITY
         </div>
       </div>
@@ -1397,7 +1397,7 @@ const SlideLayoutEngine = {
         </div>
 
         <!-- Right: Monthly Report Badge Ribbon -->
-        <div style="background: linear-gradient(135deg, #1D4ED8, #0284C7); color: #FFFFFF; padding: 4px 16px; font-size: 9.5px; font-weight: 800; font-family: 'JetBrains Mono', monospace; border-top-left-radius: 12px; letter-spacing: 0.5px;">
+        <div style="background: linear-gradient(135deg, #1D4ED8, #0284C7); color: #FFFFFF; padding: 4px 16px; font-size: 9.5px; font-weight: 800; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; border-top-left-radius: 12px; letter-spacing: 0.5px;">
           📅 ${month} MONTHLY REPORT
         </div>
 
@@ -2208,13 +2208,13 @@ const SlideLayoutEngine = {
             <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.03); position: relative; overflow: hidden; width: 100%; box-sizing: border-box; ${isLastOdd ? 'grid-column: span 2; max-width: 72%; justify-self: center;' : ''}">
               <div style="position: absolute; top: 0; left: 0; bottom: 0; width: 5px; background: ${primaryAccent}; border-radius: 4px 0 0 4px;"></div>
               <div style="display: flex; align-items: center; gap: 16px; padding-left: 6px;">
-                <span style="font-size: 26px; font-weight: 900; color: ${primaryAccent}; font-family: 'JetBrains Mono', monospace; line-height: 1; min-width: 38px; text-align: center;">${item.num}</span>
+                <span style="font-size: 26px; font-weight: 900; color: ${primaryAccent}; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1; min-width: 38px; text-align: center;">${item.num}</span>
                 <div>
                   <div style="font-size: 14px; font-weight: 800; color: #0F172A; line-height: 1.25;">${item.title}</div>
                   <div style="font-size: 11px; font-weight: 600; color: #64748B; line-height: 1.25; margin-top: 2.5px;">${item.sub}</div>
                 </div>
               </div>
-              <span style="background: #FEF2F2; border: 1px solid #FECACA; color: #C5161D; font-size: 11.5px; font-weight: 800; font-family: 'JetBrains Mono', monospace; padding: 5px 14px; border-radius: 9999px; white-space: nowrap; margin-left: 12px;">
+              <span style="background: #FEF2F2; border: 1px solid #FECACA; color: #C5161D; font-size: 11.5px; font-weight: 800; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; padding: 5px 14px; border-radius: 9999px; white-space: nowrap; margin-left: 12px;">
                 ${item.page}
               </span>
             </div>
@@ -2399,7 +2399,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 11px; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.4px;">${k.label}</span>
               <span style="font-size: 15px;">${k.icon}</span>
             </div>
-            <div style="font-size: 28px; font-weight: 900; font-family: 'JetBrains Mono', monospace; line-height: 1.1; margin: 4px 0;">${k.val}</div>
+            <div style="font-size: 28px; font-weight: 900; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; margin: 4px 0;">${k.val}</div>
             <div style="font-size: 10px; font-weight: 700; opacity: 0.85; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 6px; width: fit-content;">${k.sub}</div>
           </div>
         `).join('')}
@@ -2415,7 +2415,7 @@ const SlideLayoutEngine = {
           return `
           <div style="background: ${k.bg}; border: 1.5px solid ${k.border}; border-radius: 12px; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); position: relative; overflow: hidden; ${spanStyle}">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-              <div style="font-size: 26px; font-weight: 900; color: ${k.valColor}; font-family: 'JetBrains Mono', monospace; line-height: 1;">${k.val}</div>
+              <div style="font-size: 26px; font-weight: 900; color: ${k.valColor}; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1;">${k.val}</div>
               <span style="font-size: 15px; opacity: 0.9;">${k.icon}</span>
             </div>
             <div style="font-size: 12px; font-weight: 800; color: ${k.labelColor}; margin-top: 4px; line-height: 1.2;">${k.label}</div>
@@ -2582,7 +2582,7 @@ const SlideLayoutEngine = {
             Process Development Operations &amp; Performance Dashboard
           </h2>
         </div>
-        <span style="font-size: 10px; font-weight: 700; color: #64748B; font-family: 'JetBrains Mono', monospace;">
+        <span style="font-size: 10px; font-weight: 700; color: #64748B; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
           📅 ${monthUpper}
         </span>
       </div>
@@ -2602,7 +2602,7 @@ const SlideLayoutEngine = {
               return `
               <div style="padding: 3px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: ${isCurrent ? '800' : '600'}; color: ${isCurrent ? '#C5161D' : '#334155'}; border-bottom: ${idx < tableMonths.length - 1 ? '1px solid #E2E8F0' : 'none'}; background: ${isCurrent ? '#FEF2F2' : (idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC')};">
                 <span>${row.m}</span>
-                <span style="font-family: 'JetBrains Mono', monospace; font-weight: 800;">${row.val}</span>
+                <span style="font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; font-weight: 800;">${row.val}</span>
               </div>
               `;
             }).join('')}
@@ -2618,7 +2618,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Realized Savings</span>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">
+              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1;">
                 ${currentImpact}
               </div>
               <div style="font-size: 10px; font-weight: 700; color: #64748B; margin-top: 1px;">
@@ -2634,7 +2634,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Yearly Impact (FY 26-27)</span>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">
+              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1;">
                 ${yearlyImpact}
               </div>
             </div>
@@ -2651,7 +2651,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 18px; line-height: 1;">${k.icon}</span>
               ${k.note ? `<span style="font-size: 8px; font-weight: 800; color: #DC2626; line-height: 1.1; max-width: 90px; text-align: right; background: #FEF2F2; padding: 1.5px 5px; border-radius: 4px; border: 1px solid #FECACA;">${k.note}</span>` : `<span></span>`}
             </div>
-            <div style="font-size: 32px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1; margin: 4px 0 2px 0;">
+            <div style="font-size: 32px; font-weight: 900; color: #0F172A; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1; margin: 4px 0 2px 0;">
               ${k.val}
             </div>
             <div style="font-size: 12px; font-weight: 800; color: #1E293B; line-height: 1.25;">
@@ -2790,7 +2790,7 @@ const SlideLayoutEngine = {
           return `
           <div style="background: ${k.bg}; border: 1.5px solid ${k.border}; border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); position: relative; overflow: hidden; ${spanStyle}">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-              <div style="font-size: 32px; font-weight: 900; color: ${k.valColor}; font-family: 'JetBrains Mono', monospace; line-height: 1;">${k.val}</div>
+              <div style="font-size: 32px; font-weight: 900; color: ${k.valColor}; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1;">${k.val}</div>
               <span style="font-size: 18px; opacity: 0.9;">${k.icon}</span>
             </div>
             <div style="font-size: 13.5px; font-weight: 800; color: ${k.labelColor}; margin-top: 5px; line-height: 1.2;">${k.label}</div>
@@ -2806,7 +2806,7 @@ const SlideLayoutEngine = {
           <span style="font-size: 12px;">✅</span>
           <span style="font-size: 11px; font-weight: 700; color: #334155;">Plant Audit Verified: <strong>${tasksList.length} Tasks Executed</strong> (${totalPoints} Total Task Points)</span>
         </div>
-        <div style="font-size: 11px; font-weight: 800; color: #047857; font-family: 'JetBrains Mono', monospace;">
+        <div style="font-size: 11px; font-weight: 800; color: #047857; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
           Realized Savings: ${yearlySavings}/Year
         </div>
       </div>
@@ -3174,13 +3174,13 @@ const SlideLayoutEngine = {
           <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.03); position: relative; overflow: hidden;">
             <div style="position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: ${primaryAccent}; border-radius: 4px 0 0 4px;"></div>
             <div style="display: flex; align-items: center; gap: 14px; padding-left: 6px;">
-              <span style="font-size: 24px; font-weight: 900; color: #0284C7; font-family: 'JetBrains Mono', monospace; line-height: 1; min-width: 36px; text-align: center;">${item.num}</span>
+              <span style="font-size: 24px; font-weight: 900; color: #0284C7; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1; min-width: 36px; text-align: center;">${item.num}</span>
               <div>
                 <div style="font-size: 13px; font-weight: 800; color: #0F172A; line-height: 1.2;">${item.title}</div>
                 <div style="font-size: 10.5px; font-weight: 600; color: #64748B; line-height: 1.2; margin-top: 2px;">${item.sub}</div>
               </div>
             </div>
-            <span style="background: #F0F9FF; border: 1px solid #BAE6FD; color: #0369A1; font-size: 11px; font-weight: 800; font-family: 'JetBrains Mono', monospace; padding: 3.5px 10px; border-radius: 9999px; white-space: nowrap;">
+            <span style="background: #F0F9FF; border: 1px solid #BAE6FD; color: #0369A1; font-size: 11px; font-weight: 800; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; padding: 3.5px 10px; border-radius: 9999px; white-space: nowrap;">
               ${item.page}
             </span>
           </div>
@@ -3312,7 +3312,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 11px; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.4px;">${k.label}</span>
               <span style="font-size: 15px;">${k.icon}</span>
             </div>
-            <div style="font-size: 28px; font-weight: 900; font-family: 'JetBrains Mono', monospace; line-height: 1.1; margin: 4px 0;">${k.val}</div>
+            <div style="font-size: 28px; font-weight: 900; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; margin: 4px 0;">${k.val}</div>
             <div style="font-size: 10px; font-weight: 700; opacity: 0.85; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 6px; width: fit-content;">${k.sub}</div>
           </div>
         `).join('')}
@@ -3323,7 +3323,7 @@ const SlideLayoutEngine = {
         ${categoryGrid.map(k => `
           <div style="background: ${k.bg}; border: 1.5px solid ${k.border}; border-radius: 12px; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); position: relative; overflow: hidden;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-              <div style="font-size: 26px; font-weight: 900; color: ${k.valColor}; font-family: 'JetBrains Mono', monospace; line-height: 1;">${k.val}</div>
+              <div style="font-size: 26px; font-weight: 900; color: ${k.valColor}; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1;">${k.val}</div>
               <span style="font-size: 15px; opacity: 0.9;">${k.icon}</span>
             </div>
             <div style="font-size: 12px; font-weight: 800; color: ${k.labelColor}; margin-top: 4px; line-height: 1.2;">${k.label}</div>
@@ -3477,7 +3477,7 @@ const SlideLayoutEngine = {
             Process Development Operations &amp; Performance Dashboard
           </h2>
         </div>
-        <span style="font-size: 10px; font-weight: 700; color: #64748B; font-family: 'JetBrains Mono', monospace;">
+        <span style="font-size: 10px; font-weight: 700; color: #64748B; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
           📅 ${monthUpper}
         </span>
       </div>
@@ -3497,7 +3497,7 @@ const SlideLayoutEngine = {
               return `
               <div style="padding: 3.5px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: ${isCurrent ? '800' : '600'}; color: ${isCurrent ? '#0052CC' : '#334155'}; border-bottom: ${idx < tableMonths.length - 1 ? '1px solid #E2E8F0' : 'none'}; background: ${isCurrent ? '#EFF6FF' : (idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC')};">
                 <span>${row.m}</span>
-                <span style="font-family: 'JetBrains Mono', monospace; font-weight: 800;">${row.val}</span>
+                <span style="font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; font-weight: 800;">${row.val}</span>
               </div>
               `;
             }).join('')}
@@ -3513,7 +3513,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Realized Savings</span>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">
+              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1;">
                 ${currentImpact}
               </div>
               <div style="font-size: 10px; font-weight: 700; color: #64748B; margin-top: 1px;">
@@ -3529,7 +3529,7 @@ const SlideLayoutEngine = {
               <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase;">Yearly Impact (FY 26-27)</span>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">
+              <div style="font-size: 22px; font-weight: 900; color: #0F172A; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1;">
                 ${yearlyImpact}
               </div>
             </div>
@@ -3544,7 +3544,7 @@ const SlideLayoutEngine = {
           <div style="background: #FFFFFF; border: 2.2px solid #0284C7; border-radius: 14px; padding: 6px 10px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 2px 3px 0px rgba(245, 158, 11, 0.4); position: relative;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <span style="font-size: 24px; line-height: 1;">${k.icon}</span>
-              <span style="font-size: 28px; font-weight: 900; color: #0F172A; font-family: 'JetBrains Mono', monospace; line-height: 1;">${k.val}</span>
+              <span style="font-size: 28px; font-weight: 900; color: #0F172A; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1;">${k.val}</span>
               ${k.note ? `<span style="font-size: 8.5px; font-weight: 800; color: #DC2626; line-height: 1.1; max-width: 75px; text-align: right;">${k.note}</span>` : `<span style="width: 20px;"></span>`}
             </div>
             <div style="font-size: 11.5px; font-weight: 800; color: #0F172A; text-align: center; line-height: 1.2; margin-top: 3px;">
@@ -3815,7 +3815,7 @@ const SlideLayoutEngine = {
         ${cards.map(k => `
           <div style="background: ${k.bg}; border: 1.5px solid ${k.border}; border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); position: relative; overflow: hidden;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-              <div style="font-size: 32px; font-weight: 900; color: ${k.valColor}; font-family: 'JetBrains Mono', monospace; line-height: 1;">${k.val}</div>
+              <div style="font-size: 32px; font-weight: 900; color: ${k.valColor}; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; line-height: 1;">${k.val}</div>
               <span style="font-size: 18px; opacity: 0.9;">${k.icon}</span>
             </div>
             <div style="font-size: 13.5px; font-weight: 800; color: ${k.labelColor}; margin-top: 5px; line-height: 1.2;">${k.label}</div>
@@ -3830,7 +3830,7 @@ const SlideLayoutEngine = {
           <span style="font-size: 12px;">✅</span>
           <span style="font-size: 11px; font-weight: 700; color: #334155;">Plant Audit Verified: <strong>${tasksList.length} Tasks Executed</strong> (${totalPoints} Total Task Points)</span>
         </div>
-        <div style="font-size: 11px; font-weight: 800; color: #047857; font-family: 'JetBrains Mono', monospace;">
+        <div style="font-size: 11px; font-weight: 800; color: #047857; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums;">
           Realized Savings: ${yearlySavings}/Year
         </div>
       </div>

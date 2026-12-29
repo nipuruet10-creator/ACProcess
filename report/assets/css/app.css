@@ -7,7 +7,7 @@
 
 :root {
   --font-primary: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --walton-red: #C5161D;
   --walton-red-dark: #9E1016;
   --walton-red-light: #FEF2F2;
@@ -22,6 +22,17 @@
 
 body, button, input, select, textarea, table {
   font-family: var(--font-primary);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0;
+}
+
+.font-mono,
+input[type="number"],
+input[id^="task-point-"],
+.task-sl-cell {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0;
 }
 
 body {

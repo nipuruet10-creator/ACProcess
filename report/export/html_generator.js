@@ -182,7 +182,7 @@ const HTMLReportGenerator = {
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     @page {
       size: 297mm 210mm;
@@ -193,11 +193,17 @@ const HTMLReportGenerator = {
     }
     body {
       font-family: 'Lexend', sans-serif;
+      font-variant-numeric: tabular-nums lining-nums;
       background: #0A0E17;
       color: #0F172A;
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+    }
+    .font-mono {
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif !important;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0;
     }
     .screen-stage {
       display: flex;

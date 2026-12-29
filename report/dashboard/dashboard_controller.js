@@ -565,7 +565,7 @@ const DashboardController = {
                 <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shadow-sm border border-white/25">
                   🪙
                 </div>
-                <span style="background: #FFFFFF; color: #9A3412; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 900; font-family: 'JetBrains Mono', monospace; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                <span style="background: #FFFFFF; color: #9A3412; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 900; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
                   MONTHLY SAVINGS
                 </span>
               </div>
@@ -592,7 +592,7 @@ const DashboardController = {
                 <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shadow-sm border border-white/25">
                   📈
                 </div>
-                <span style="background: #FFFFFF; color: #065F46; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 900; font-family: 'JetBrains Mono', monospace; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                <span style="background: #FFFFFF; color: #065F46; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 900; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
                   CUMULATIVE SAVINGS
                 </span>
               </div>
