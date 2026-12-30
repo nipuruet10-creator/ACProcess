@@ -2109,58 +2109,13 @@ const SlideLayoutEngine = {
       return s === e ? `Page No. ${sStr}` : `Page No. ${sStr}–${eStr}`;
     };
 
-    const items = [
-      {
-        title: "Summary",
-        sub: "Operations & Financial Cost Impact",
-        page: "Page No. 03"
-      }
+    // Exact 4 clean sections matching the December reference deck (NO Workshop, BOM, or Cost Saving)
+    return [
+      { num: '01', title: 'Summary', sub: 'Operations & Performance Dashboard', page: 'Page No. 03' },
+      { num: '02', title: 'Major Developments', sub: 'Process, Tools, Parts, Materials & Chemicals', page: '' },
+      { num: '03', title: 'Ongoing and Completed Projects', sub: 'All running Projects update', page: '' },
+      { num: '04', title: 'Top 5 Ongoing and Completed Projects', sub: 'Executive Summary & Milestones', page: '' }
     ];
-
-    catBuckets.forEach(b => {
-      items.push({
-        title: b.title,
-        sub: b.sub,
-        page: formatRange(b.start, b.end)
-      });
-    });
-
-    // Special Sections in sequence: Workshop > BOM > Completed Project > Cost Saving > Top 5
-    items.push({
-      title: "Process Workshop",
-      sub: "In-House Fabrication & Value Impact",
-      page: `Page No. ${String(currentSlide++).padStart(2, '0')}`
-    });
-
-    items.push({
-      title: "BOM Findings Executive Nexus",
-      sub: "Variance Analysis & Audit Intelligence",
-      page: `Page No. ${String(currentSlide++).padStart(2, '0')}`
-    });
-
-    items.push({
-      title: "Completed Projects Showcase",
-      sub: "Die Development & Line Optimization",
-      page: `Page No. ${String(currentSlide++).padStart(2, '0')}`
-    });
-
-    items.push({
-      title: "Cost Saving Initiatives",
-      sub: "Annual & Monthly Kaizen Impact",
-      page: `Page No. ${String(currentSlide++).padStart(2, '0')}`
-    });
-
-    items.push({
-      title: "Top 5 Works & Projects",
-      sub: "Executive Summary & Milestones",
-      page: `Page No. ${String(currentSlide++).padStart(2, '0')}`
-    });
-
-    items.forEach((item, idx) => {
-      item.num = String(idx + 1).padStart(2, '0');
-    });
-
-    return items;
   },
 
   /**
@@ -2214,9 +2169,9 @@ const SlideLayoutEngine = {
                   <div style="font-size: 11px; font-weight: 600; color: #64748B; line-height: 1.25; margin-top: 2.5px;">${item.sub}</div>
                 </div>
               </div>
-              <span style="background: #FEF2F2; border: 1px solid #FECACA; color: #C5161D; font-size: 11.5px; font-weight: 800; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; padding: 5px 14px; border-radius: 9999px; white-space: nowrap; margin-left: 12px;">
+              ${item.page ? `<span style="background: #FEF2F2; border: 1px solid #FECACA; color: #C5161D; font-size: 11.5px; font-weight: 800; font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; padding: 5px 14px; border-radius: 9999px; white-space: nowrap; margin-left: 12px;">
                 ${item.page}
-              </span>
+              </span>` : ''}
             </div>
           `;
         }).join('')}
@@ -2344,7 +2299,7 @@ const SlideLayoutEngine = {
       { val: `${partsCount}`, label: "Parts Developed", note: "Components & Sheet Metal", icon: "🔩", bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)', border: '#34D399', valColor: '#047857', labelColor: '#064E3B' },
       { val: `${costCount}`, label: "Cost Optimisation", note: `Cost: ${yearlySavings}/Yr`, icon: "💰", bg: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)', border: '#FBBF24', valColor: '#B45309', labelColor: '#78350F' },
       { val: `${manpowerCount}`, label: "Manpower Optimization", note: "Cycle Time & Line Balance", icon: "👥", bg: 'linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%)', border: '#C084FC', valColor: '#7E22CE', labelColor: '#581C87' },
-      { val: `${bomCount}`, label: "BOM Verification", note: "Material Confirmations", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
+      { val: `${bomCount}`, label: "Material Developments", note: "Material Confirmations", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
       { val: `${completedProjCount}`, label: "Completed Projects", note: "Shop-Floor Commissioned", icon: "🏆", bg: 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)', border: '#F87171', valColor: '#B91C1C', labelColor: '#7F1D1D' },
       { val: `${ongoingProjCount}`, label: "New Projects / Ongoing", note: "Active Line Trials", icon: "🚀", bg: 'linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)', border: '#22D3EE', valColor: '#0E7490', labelColor: '#164E63' }
     ];
@@ -2473,22 +2428,20 @@ const SlideLayoutEngine = {
     if (!currentImpact.toUpperCase().includes("TK")) currentImpact += " TK";
     if (!yearlyImpact.toUpperCase().includes("TK")) yearlyImpact += " TK";
 
-    // 6-Month Rolling Table data (Last 6 Months, Requirement 6)
+    // Recent 4-Month Table data ending at active month (matching reference Page 3)
     let tableMonths = [];
-    if (rolling && Array.isArray(rolling.months) && rolling.months.length >= 6) {
-      tableMonths = rolling.months.slice(-6).map(m => ({
+    if (rolling && Array.isArray(rolling.months) && rolling.months.length > 0) {
+      tableMonths = rolling.months.slice(-4).map(m => ({
         m: m.month || m.monthYear || m.code || "Month",
         val: m.val || (m.amount ? `BDT ${m.amount.toLocaleString()}` : "BDT 0"),
         isCurrent: Boolean(m.isCurrent)
       }));
     } else {
       tableMonths = [
-        { m: "April", val: "BDT 133,830", isCurrent: false },
-        { m: "May", val: "BDT 336,995", isCurrent: false },
-        { m: "June", val: "BDT 280,000", isCurrent: false },
-        { m: "July", val: "BDT 410,000", isCurrent: false },
-        { m: "August", val: "BDT 395,000", isCurrent: false },
-        { m: "September", val: "BDT 80,000", isCurrent: true }
+        { m: "September", val: "BDT 0", isCurrent: false },
+        { m: "October", val: "BDT 0", isCurrent: false },
+        { m: "November", val: "BDT 0", isCurrent: false },
+        { m: "December", val: "BDT 0", isCurrent: true }
       ];
     }
 
@@ -2527,7 +2480,7 @@ const SlideLayoutEngine = {
       {
         icon: "📋",
         val: (data && data.kpis && data.kpis[5] ? data.kpis[5].val : "32"),
-        label: "BOM Verification",
+        label: "Material Developments",
         note: null
       },
       {
@@ -2593,7 +2546,7 @@ const SlideLayoutEngine = {
         <!-- Left: 6-Month Savings Table (Walton Red Header, Requirement 6) -->
         <div style="border: 1px solid #CBD5E1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
           <div style="background: #C5161D; color: #FFFFFF; padding: 4.5px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px;">
-            <span>Month (Last 6 Months)</span>
+            <span>Month</span>
             <span>Impact (BDT)</span>
           </div>
           <div style="display: flex; flex-direction: column; justify-content: space-around; flex: 1;">
@@ -2733,7 +2686,7 @@ const SlideLayoutEngine = {
       { val: `${partsCount}`, label: "Parts Developed", icon: "🔩", bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)', border: '#34D399', valColor: '#047857', labelColor: '#064E3B' },
       { val: `${costCount}`, label: "Cost Optimisation", icon: "💰", bg: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)', border: '#FBBF24', valColor: '#B45309', labelColor: '#78350F' },
       { val: `${manpowerCount}`, label: "Manpower Optimization", icon: "👥", bg: 'linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%)', border: '#C084FC', valColor: '#7E22CE', labelColor: '#581C87' },
-      { val: `${bomCount}`, label: "BOM Verification", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
+      { val: `${bomCount}`, label: "Material Developments", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
       { val: `${completedProjCount}`, label: "Completed Projects", icon: "🏆", bg: 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)', border: '#F87171', valColor: '#B91C1C', labelColor: '#7F1D1D' },
       { val: `${ongoingProjCount}`, label: "New Projects / Ongoing", icon: "🚀", bg: 'linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)', border: '#22D3EE', valColor: '#0E7490', labelColor: '#164E63' }
     ];
@@ -3264,7 +3217,7 @@ const SlideLayoutEngine = {
       { val: `${partsCount}`, label: "Parts Developed", note: "Components & Sheet Metal", icon: "🔩", bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)', border: '#34D399', valColor: '#047857', labelColor: '#064E3B' },
       { val: `${costCount}`, label: "Cost Optimisation", note: `Cost: ${yearlySavings}/Yr`, icon: "💰", bg: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)', border: '#FBBF24', valColor: '#B45309', labelColor: '#78350F' },
       { val: `${manpowerCount}`, label: "Manpower Optimization", note: "Cycle Time & Line Balance", icon: "👥", bg: 'linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%)', border: '#C084FC', valColor: '#7E22CE', labelColor: '#581C87' },
-      { val: `${bomCount}`, label: "BOM Verification", note: "Material Confirmations", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
+      { val: `${bomCount}`, label: "Material Developments", note: "Material Confirmations", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
       { val: `${completedCount}`, label: "Completed Projects", note: "Commissioned", icon: "🏆", bg: 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)', border: '#F87171', valColor: '#B91C1C', labelColor: '#7F1D1D' },
       { val: `${ongoingCount}`, label: "New Projects / Ongoing", note: "Active Line Trials", icon: "🚀", bg: 'linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)', border: '#22D3EE', valColor: '#0E7490', labelColor: '#164E63' }
     ];
@@ -3377,17 +3330,16 @@ const SlideLayoutEngine = {
     if (!currentImpact.toUpperCase().includes("TK")) currentImpact += " TK";
     if (!yearlyImpact.toUpperCase().includes("TK")) yearlyImpact += " TK";
 
-    // 5-Month Table data from Photo 4
+    // Recent 4-Month Table data matching reference Page 3
     let tableMonths = [
-      { m: "January", val: "BDT 117,600" },
-      { m: "February", val: "BDT 329,620" },
-      { m: "March", val: "BDT 1208,308" },
-      { m: "April", val: "BDT 133,830" },
-      { m: "May", val: "BDT 336,995" }
+      { m: "September", val: "BDT 0" },
+      { m: "October", val: "BDT 0" },
+      { m: "November", val: "BDT 0" },
+      { m: "December", val: "BDT 0" }
     ];
 
-    if (rolling && Array.isArray(rolling.months) && rolling.months.length >= 5) {
-      tableMonths = rolling.months.slice(-5).map(m => ({ m: m.label || m.shortLabel, val: m.displayAmount }));
+    if (rolling && Array.isArray(rolling.months) && rolling.months.length > 0) {
+      tableMonths = rolling.months.slice(-4).map(m => ({ m: m.month || m.label || m.shortLabel, val: m.val || m.displayAmount || "BDT 0" }));
     }
 
     // 8 Development KPI Cards (Photo 4 Exact)
@@ -3425,7 +3377,7 @@ const SlideLayoutEngine = {
       {
         icon: "📋",
         val: (data && data.kpis && data.kpis[5] ? data.kpis[5].val : "32"),
-        label: "BOM Verification",
+        label: "Material Developments",
         note: null
       },
       {
@@ -3770,7 +3722,7 @@ const SlideLayoutEngine = {
       { val: `${partsCount}`, label: "Parts Developed", icon: "🔩", bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)', border: '#34D399', valColor: '#047857', labelColor: '#064E3B' },
       { val: `${costCount}`, label: "Cost Optimisation", icon: "💰", bg: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)', border: '#FBBF24', valColor: '#B45309', labelColor: '#78350F' },
       { val: `${manpowerCount}`, label: "Manpower Optimization", icon: "👥", bg: 'linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%)', border: '#C084FC', valColor: '#7E22CE', labelColor: '#581C87' },
-      { val: `${bomCount}`, label: "BOM Verification", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
+      { val: `${bomCount}`, label: "Material Developments", icon: "📋", bg: 'linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)', border: '#FB7185', valColor: '#BE123C', labelColor: '#881337' },
       { val: `${completedCount}`, label: "Completed Projects", icon: "🏆", bg: 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)', border: '#F87171', valColor: '#B91C1C', labelColor: '#7F1D1D' },
       { val: `${ongoingCount}`, label: "New Projects / Ongoing", icon: "🚀", bg: 'linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)', border: '#22D3EE', valColor: '#0E7490', labelColor: '#164E63' }
     ];
@@ -4061,8 +4013,9 @@ const SlideLayoutEngine = {
       ? SpecialSectionsManager.getCostSavingSectionIds(month)
       : ['cost_saving'];
 
-    // Sequence after tasks: Workshop(1) > BOM(2) > Completed Project(3) > Cost Saving(s) > Top 5 Works (Closing removed)
-    const totalSlideCount = taskSlides.length + 3 + 3 + costSavingIds.length + 1;
+    // Exact December Report Sequence: Cover(1) + TOC(2) + Dashboard(3) + Tasks & Projects(N) + Top 5(1)
+    // Workshop, BOM, and Cost Saving slides excluded per user specification.
+    const totalSlideCount = taskSlides.length + 4;
 
     // Slide 1: Cover Page
     if (isBlue) {
@@ -4078,61 +4031,25 @@ const SlideLayoutEngine = {
       deck.push(this.renderTableOfContentsSlide(month, taskSlides, totalSlideCount));
     }
 
-    // Slide 3: Management Dashboard (with Rolling 6-Month Savings Table + 2 Impact Cards + 8 KPI Cards)
+    // Slide 3: Management Dashboard (Last 4 Months Savings Table + 2 Impact Cards + 8 KPI Cards)
     if (isBlue) {
       deck.push(this.renderIndustrialBlueDashboardSlide(month, reportData.dashboardData || reportData));
     } else {
       deck.push(this.renderExecutiveDashboardSlide(month, reportData.dashboardData || reportData));
     }
 
-    // Slides 4 to N+3: Task Slides (1 Row = 1 Slide)
+    // Slides 4 to N+3: Task & Project Slides (1 Row = 1 Slide)
     taskSlides.forEach((task, idx) => {
       const taskWithTpl = { ...task, template: task.template || activeTemplate };
       deck.push(this.renderTaskSlide(taskWithTpl, idx + 4, totalSlideCount));
     });
 
-    let currentSlideIndex = taskSlides.length + 4;
-
-    // Slide N+4: Special Section 1: Process Workshop Achievements (Photo 1)
-    if (typeof SpecialSectionsManager !== 'undefined') {
-      deck.push(SpecialSectionsManager.renderSlideHtml('workshop', month, currentSlideIndex, totalSlideCount));
-    } else {
-      deck.push(this.renderWorkshopCostSavingSlide(month, reportData.workshopCostData || null, currentSlideIndex, totalSlideCount));
-    }
-    currentSlideIndex++;
-
-    // Slide N+5: Special Section 2: BOM Findings Executive Nexus (Photo 2)
-    if (typeof SpecialSectionsManager !== 'undefined') {
-      deck.push(SpecialSectionsManager.renderSlideHtml('bom', month, currentSlideIndex, totalSlideCount));
-    }
-    currentSlideIndex++;
-
-    // Slide N+6: Special Section 3: Completed Projects Showcase (Photo 3)
-    if (typeof SpecialSectionsManager !== 'undefined') {
-      deck.push(SpecialSectionsManager.renderSlideHtml('completed_project', month, currentSlideIndex, totalSlideCount));
-    }
-    currentSlideIndex++;
-
-    // Special Section 4: Cost Saving Initiatives (Supports Multiple Slides)
-    if (typeof SpecialSectionsManager !== 'undefined') {
-      costSavingIds.forEach(csId => {
-        deck.push(SpecialSectionsManager.renderSlideHtml(csId, month, currentSlideIndex, totalSlideCount));
-        currentSlideIndex++;
-      });
-    } else {
-      deck.push(this.renderWorkshopCostSavingSlide(month, reportData.workshopCostData || null, currentSlideIndex, totalSlideCount));
-      currentSlideIndex++;
-    }
-
-    // Top 5 Works & Projects Summary
+    // Last Slide (N+4): Top 5 Works & Projects Summary
     if (isBlue) {
       deck.push(this.renderIndustrialBlueTopWorksSlide(month, reportData.topWorksData || reportData));
     } else {
       deck.push(this.renderTopWorksSummarySlide(month, reportData.topWorksData || reportData));
     }
-    currentSlideIndex++;
-
-    // Closing Slide (Thank You) removed per requirement
 
     return deck;
   },

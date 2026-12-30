@@ -145,7 +145,7 @@ const ExportController = {
 
     // Ensure all valid tasks for the month from workbook marked for inclusion are present
     const wMgr = syncEngine.workbookMgr || (window.appState ? window.appState.workbookMgr : null);
-    const monthRawTasks = wMgr ? wMgr.getTasksForMonth(selectedMonth) : [];
+    const monthRawTasks = wMgr ? wMgr.getTasksForMonth(sMonth) : [];
     const validMonthTasks = monthRawTasks.filter(t => 
       t.include_in_report !== "NO" && 
       t.monthly_report !== "NO" && 
@@ -158,7 +158,7 @@ const ExportController = {
       if (!existingSlideTaskIds.has(t.task_id)) {
         activeSlides.push({
           task_id: t.task_id,
-          month: selectedMonth,
+          month: sMonth,
           engineer: t.assignee || t.engineer || "Process Engineering",
           raw_task_name: t.task_name,
           slide_title: t.task_name,
@@ -172,6 +172,7 @@ const ExportController = {
           deadline: t.deadline || "",
           status_details: t.status_details || t.project_status_details || "",
           project_status_details: t.project_status_details || t.status_details || "",
+          current_status: t.current_status || t.status_details || t.project_status_details || "",
           investment: t.investment || (t.savings ? `BDT ${t.savings}` : "In-house / Direct Implementation"),
           include_in_report: "YES",
           photo: t.photo_1 || t.photo || null,
@@ -182,10 +183,63 @@ const ExportController = {
       }
     });
 
+    // Include Strategic Projects from ProjectsView (walton_strategic_projects_permanent_v1)
+    let strategicProjects = [];
+    try {
+      if (typeof ProjectsView !== 'undefined' && typeof ProjectsView.getProjects === 'function') {
+        strategicProjects = ProjectsView.getProjects() || [];
+      } else if (typeof localStorage !== 'undefined') {
+        const rawProj = localStorage.getItem('walton_strategic_projects_permanent_v1');
+        if (rawProj) strategicProjects = JSON.parse(rawProj) || [];
+      }
+    } catch (e) {}
+
+    const existingSlideNames = new Set(activeSlides.map(s => String(s.slide_title || s.raw_task_name || s.task_name || '').trim().toLowerCase()).filter(Boolean));
+    strategicProjects.forEach(p => {
+      if (!p || !p.task_id || !p.task_name) return;
+      if (typeof ProjectsView !== 'undefined' && typeof ProjectsView.isProjectDeleted === 'function' && ProjectsView.isProjectDeleted(p.task_id)) {
+        return;
+      }
+      const normName = String(p.task_name).trim().toLowerCase();
+      if (existingSlideTaskIds.has(p.task_id) || existingSlideNames.has(normName)) return;
+
+      const pStatusRaw = String(p.project_status || p.status || 'Ongoing').toLowerCase();
+      const pCatRaw = String(p.category || '').toLowerCase();
+      const isCompleted = pStatusRaw.includes('complete') || pCatRaw.includes('completed');
+      const impactList = Array.isArray(p.impact)
+        ? p.impact
+        : String(p.task_details || p.impact || '').split(/[\n•]/).map(i => i.trim()).filter(Boolean);
+
+      activeSlides.push({
+        task_id: p.task_id,
+        month: sMonth,
+        engineer: p.assignee || p.engineer || "Sazzad (50463)",
+        assignee: p.assignee || p.engineer || "Sazzad (50463)",
+        raw_task_name: p.task_name,
+        slide_title: p.task_name,
+        description: p.overview || p.description || "",
+        impact: impactList,
+        category: isCompleted ? "Completed Projects" : "Ongoing Projects",
+        status: isCompleted ? "Completed" : "Ongoing",
+        project_status: isCompleted ? "Completed" : "Ongoing",
+        is_project: true,
+        deadline: p.deadline || "",
+        current_status: p.current_status || p.status_details || p.project_status_details || (isCompleted ? "Completed" : "Ongoing"),
+        status_details: p.status_details || p.project_status_details || p.current_status || (isCompleted ? "Completed" : "Ongoing"),
+        project_status_details: p.project_status_details || p.status_details || p.current_status || (isCompleted ? "Completed" : "Ongoing"),
+        include_in_report: "YES",
+        photo: p.photo_1 || p.photo || p.before_photo || null,
+        photo_before: p.before_photo || p.photo_1 || null,
+        photo_after: p.after_photo || p.photo_2 || p.photo_1 || p.photo || null
+      });
+      existingSlideTaskIds.add(p.task_id);
+      if (normName) existingSlideNames.add(normName);
+    });
+
     // Resolve full photos from photoManager across all active slides
     activeSlides.forEach(s => {
       if (typeof window !== 'undefined' && window.photoManager && window.photoManager.getTaskPhotos) {
-        const pmPhotos = window.photoManager.getTaskPhotos(s.task_id, selectedMonth);
+        const pmPhotos = window.photoManager.getTaskPhotos(s.task_id, sMonth);
         if (pmPhotos) {
           const pAfter = pmPhotos.after_photo || pmPhotos.photo_2;
           const pBefore = pmPhotos.before_photo || pmPhotos.photo_1;
@@ -199,7 +253,7 @@ const ExportController = {
     // 1. Resolve Top Works Data from TopWorksManager
     let topWorksData = null;
     if (typeof TopWorksManager !== 'undefined') {
-      topWorksData = TopWorksManager.getTopWorksForMonth(selectedMonth);
+      topWorksData = TopWorksManager.getTopWorksForMonth(sMonth);
     } else {
       topWorksData = {
         completedTop5: ["", "", "", "", ""],
@@ -216,92 +270,32 @@ const ExportController = {
     // 2. Resolve Monthly Cost Savings from CostSavingTracker
     let costData = null;
     if (typeof CostSavingTracker !== 'undefined') {
-      costData = CostSavingTracker.calculate(activeSlides, selectedMonth);
+      costData = CostSavingTracker.calculate(activeSlides, sMonth);
     } else {
       costData = {
         monthlySavings: [
-          { m: "April", val: "BDT 0" },
-          { m: "May", val: "BDT 0" },
-          { m: "June", val: "BDT 0" },
-          { m: "July", val: "BDT 0" },
-          { m: "August", val: "BDT 0" },
-          { m: "September", val: "BDT 0" }
+          { m: "September", val: "BDT 0" },
+          { m: "October", val: "BDT 0" },
+          { m: "November", val: "BDT 0" },
+          { m: "December", val: "BDT 0" }
         ],
         currentImpact: "0 TK",
-        currentMonthLabel: selectedMonth,
+        currentMonthLabel: sMonth,
         yearlyImpact: "0 TK",
         currentCostBDT: 0,
         yearlyCostBDT: 0
       };
     }
 
-    // 3. Dynamic Category Counting for the 8 KPI Cards
+    // 3. Dynamic Category Counting for the 8 KPI Cards (matching reference Page 3)
     let processCount = 0;
     let toolsCount = 0;
     let partsCount = 0;
     let costCount = 0;
     let manpowerCount = 0;
-    let bomCount = 0;
-    let completedCount = 0;
-    let ongoingCount = 0;
+    let materialCount = 0;
 
-    activeSlides.forEach(s => {
-      const cat = (s.category || '').toLowerCase();
-      const title = (s.slide_title || s.task_name || '').toLowerCase();
-      const status = (s.status || '').toLowerCase();
-
-      if (cat.includes('process') || title.includes('process')) processCount++;
-      if (cat.includes('tool') || title.includes('tool') || title.includes('die') || title.includes('fixture')) toolsCount++;
-      if (cat.includes('part') || cat.includes('component') || title.includes('part')) partsCount++;
-      if (cat.includes('cost') || cat.includes('saving') || title.includes('cost') || title.includes('saving')) costCount++;
-      if (cat.includes('manpower') || title.includes('manpower')) manpowerCount++;
-      if (cat.includes('bom') || title.includes('bom')) bomCount++;
-    });
-
-    // Strategic projects counts directly from Projects section
-    const allRawTasks = (syncEngine && syncEngine.workbookMgr)
-      ? syncEngine.workbookMgr.getTasksForMonth(selectedMonth)
-      : [];
-
-    const projectTasks = allRawTasks.filter(t => Boolean(t.is_project === true));
-
-    const ongoingProjList = projectTasks.filter(t => {
-      const status = (t.status || t.project_status || '').toLowerCase();
-      const cat = (t.category || '').toLowerCase();
-      return !status.includes('complete') && !cat.includes('completed project');
-    });
-
-    const completedProjList = projectTasks.filter(t => {
-      const status = (t.status || t.project_status || '').toLowerCase();
-      const cat = (t.category || '').toLowerCase();
-      return status.includes('complete') || cat.includes('completed project');
-    });
-
-    completedCount = completedProjList.length;
-    ongoingCount = ongoingProjList.length;
-
-    if (ongoingCount === 0 && topWorksData && topWorksData.ongoingTop5) {
-      ongoingCount = topWorksData.ongoingTop5.filter(p => p.name && p.name.trim() && p.name.trim() !== "—").length;
-    }
-    if (ongoingCount === 0) {
-      ongoingCount = 1;
-    }
-
-    const cleanCurrentImpact = (costData.currentImpact || "0 TK").replace(/\s*TK(\s*TK)+/gi, " TK");
-    const cleanYearlyImpact = (costData.yearlyImpact || "0 TK").replace(/\s*TK(\s*TK)+/gi, " TK");
-
-    const kpis = [
-      { val: `${processCount}`, label: "Process Developed", icon: "⚙", note: null },
-      { val: `${toolsCount}`, label: "Tools Developed", icon: "🔧", note: null },
-      { val: `${partsCount}`, label: "Parts Developed", icon: "■", note: null },
-      { val: `${costCount}`, label: "Cost Optimisation", icon: "💰", note: (cleanYearlyImpact !== "0 TK" ? `Cost Saved: BDT ${cleanYearlyImpact}/Year` : null) },
-      { val: `${manpowerCount}`, label: "Manpower Optimization", icon: "👥", note: null },
-      { val: `${bomCount}`, label: "BOM Verification", icon: "📋", note: null },
-      { val: `${completedCount}`, label: "Completed Projects", icon: "✔", note: (cleanCurrentImpact !== "0 TK" ? `Cost Saved: ${cleanCurrentImpact}` : null) },
-      { val: `${ongoingCount}`, label: "New Projects / Ongoing", icon: "🚀", note: "Cost Save Scope: Target FY 26-27" }
-    ];
-
-    // Order slides: Standard process tasks first, followed by Completed Projects & Ongoing Projects right before the final summary slide
+    // Order slides: Standard process tasks first, followed by Completed Projects & Ongoing Projects right before Top 5 summary
     const standardSlides = [];
     const completedProjectSlides = [];
     const ongoingProjectSlides = [];
@@ -310,7 +304,7 @@ const ExportController = {
       const cat = (s.category || '').toLowerCase();
       const title = (s.slide_title || s.raw_task_name || s.task_name || '').toLowerCase();
       const status = (s.status || s.project_status || '').toLowerCase();
-      const isProj = Boolean(s.is_project === true);
+      const isProj = Boolean(s.is_project === true || cat.includes('ongoing project') || cat.includes('completed project'));
 
       if (isProj) {
         if (status.includes('complete') || cat.includes('completed project')) {
@@ -320,13 +314,47 @@ const ExportController = {
         }
       } else {
         standardSlides.push(s);
+        if (cat.includes('tool') || cat.includes('die') || cat.includes('fixture') || cat.includes('jig')) {
+          toolsCount++;
+        } else if (cat.includes('part') || cat.includes('component')) {
+          partsCount++;
+        } else if (cat.includes('material') || cat.includes('chemical')) {
+          materialCount++;
+        } else if (cat.includes('cost') || cat.includes('saving')) {
+          costCount++;
+        } else if (cat.includes('manpower')) {
+          manpowerCount++;
+        } else {
+          processCount++;
+        }
       }
     });
+
+    const completedCount = completedProjectSlides.length;
+    let ongoingCount = ongoingProjectSlides.length;
+
+    if (ongoingCount === 0 && topWorksData && topWorksData.ongoingTop5) {
+      ongoingCount = topWorksData.ongoingTop5.filter(p => p.name && p.name.trim() && p.name.trim() !== "—").length;
+    }
+
+    const cleanCurrentImpact = (costData.currentImpact || "0 TK").replace(/\s*TK(\s*TK)+/gi, " TK");
+    const cleanYearlyImpact = (costData.yearlyImpact || "0 TK").replace(/\s*TK(\s*TK)+/gi, " TK");
+
+    const kpis = [
+      { val: `${processCount}`, label: "Process Developed", icon: "⚙", note: null },
+      { val: `${toolsCount}`, label: "Tools Developed", icon: "🔧", note: null },
+      { val: `${partsCount}`, label: "Parts Developed", icon: "■", note: null },
+      { val: `${costCount}`, label: "Cost Optimisation", icon: "💰", note: null },
+      { val: `${manpowerCount}`, label: "Manpower Optimization", icon: "👥", note: null },
+      { val: `${materialCount}`, label: "Material Developments", icon: "📋", note: null },
+      { val: `${completedCount}`, label: "Completed Projects", icon: "✔", note: null },
+      { val: `${ongoingCount}`, label: "New Projects/ Ongoing", icon: "🚀", note: null }
+    ];
 
     const orderedSlides = [...standardSlides, ...completedProjectSlides, ...ongoingProjectSlides];
 
     const reportData = {
-      month: selectedMonth,
+      month: sMonth,
       template: template || this.selectedTemplate || "walton_executive_crimson",
       slides: orderedSlides,
       totalTasks: orderedSlides.length,
@@ -334,12 +362,12 @@ const ExportController = {
         yearlyImpact: `৳ ${cleanYearlyImpact.replace(/৳\s*/g, '')}`,
         monthlyImpact: `৳ ${cleanCurrentImpact.replace(/৳\s*/g, '')}`,
         processDeveloped: processCount,
-        bomPhysicalObservations: bomCount
+        materialDevelopments: materialCount
       },
       dashboardData: {
         monthlySavings: costData.monthlySavings,
         currentImpact: cleanCurrentImpact,
-        currentMonthLabel: selectedMonth,
+        currentMonthLabel: sMonth,
         yearlyImpact: cleanYearlyImpact,
         kpis: kpis
       },

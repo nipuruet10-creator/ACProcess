@@ -2665,11 +2665,9 @@ const MonthlyReportView = {
     }))).filter(Boolean);
     uniqueEngineers.sort((a, b) => (engineerCounts[b] || 0) - (engineerCounts[a] || 0));
 
-    // Total sequence slide count calculation: Cover(1) + Agenda(2) + Dashboard(3) + Tasks(N) + Workshop(N+4) + BOM(N+5) + Completed Project(N+6) + Cost Saving(N+7..N+7+K) + Top 5(N+8+K) [Closing slide removed]
-    const costSavingCount = (typeof SpecialSectionsManager !== 'undefined' && SpecialSectionsManager.getCostSavingSectionIds)
-      ? SpecialSectionsManager.getCostSavingSectionIds(month).length
-      : 1;
-    const totalPresentationSlides = activeSlides.length + 3 + 3 + costSavingCount + 1;
+    // Total sequence slide count calculation: Cover(1) + TOC(2) + Dashboard(3) + Tasks/Projects(N) + Top 5(1)
+    // Workshop, BOM, and Cost Saving slides excluded per user specification.
+    const totalPresentationSlides = activeSlides.length + 4;
 
     const totalMatchingSlides = displayedSlides.length;
     let paginatedSlides = displayedSlides;
@@ -2798,22 +2796,6 @@ const MonthlyReportView = {
               <button onclick="MonthlyReportView.previewDashboardSlide()" title="Slide #3: Executive Dashboard"
                       class="px-2 py-1 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 hover:text-white border border-indigo-700 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
                 <span>#3 Dashboard</span> 👁️
-              </button>
-              <button onclick="SpecialSectionsManager.previewSlide('workshop', MonthlyReportView.selectedMonth)" title="Slide #Workshop: Process Workshop Achievements"
-                      class="px-2 py-1 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 hover:text-white border border-emerald-700 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
-                <span>🛠️ Workshop</span> 👁️
-              </button>
-              <button onclick="SpecialSectionsManager.previewSlide('bom', MonthlyReportView.selectedMonth)" title="Slide #BOM: BOM Findings Executive Nexus"
-                      class="px-2 py-1 rounded-lg bg-cyan-900/80 hover:bg-cyan-800 text-cyan-200 hover:text-white border border-cyan-700 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
-                <span>🧩 BOM</span> 👁️
-              </button>
-              <button onclick="SpecialSectionsManager.previewSlide('completed_project', MonthlyReportView.selectedMonth)" title="Slide #Project: Completed Projects Showcase"
-                      class="px-2 py-1 rounded-lg bg-blue-900/80 hover:bg-blue-800 text-blue-200 hover:text-white border border-blue-700 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
-                <span>🏆 Completed Proj</span> 👁️
-              </button>
-              <button onclick="SpecialSectionsManager.previewSlide('cost_saving', MonthlyReportView.selectedMonth)" title="Slide #CostSaving: Cost Saving Initiatives"
-                      class="px-2 py-1 rounded-lg bg-amber-900/80 hover:bg-amber-800 text-amber-200 hover:text-white border border-amber-700 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
-                <span>💰 Cost Saving</span> 👁️
               </button>
               <button onclick="MonthlyReportView.previewTop5Slide()" title="Slide #Top5: Top 5 Completed &amp; Ongoing Summary"
                       class="px-2 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-800 text-rose-300 hover:text-white border border-rose-800 text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer">
@@ -3126,16 +3108,7 @@ const MonthlyReportView = {
 
         ${renderPaginationControls()}
       `}
-        <!-- 4. BOTTOM STRATEGIC EXECUTIVE SLIDES SECTION (Workshop > BOM > Completed Project > Cost Saving > Top 5 > Closing) -->
-        ${(typeof SpecialSectionsManager !== 'undefined')
-          ? SpecialSectionsManager.renderBottomCardsHtml(this.selectedMonth, activeSlides.length)
-          : `
-          <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="p-4 rounded-xl bg-slate-100 text-slate-700">Strategic Slides Loading...</div>
-          </div>
-          `}
-
-        <!-- 5. PROCESS ENGINEERING CORE WORK HIGHLIGHTS (Inside the single container at bottom) -->
+        <!-- 4. PROCESS ENGINEERING CORE WORK HIGHLIGHTS (Inside the single container at bottom) -->
         <div class="pt-4 border-t border-slate-100 space-y-3">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2">
